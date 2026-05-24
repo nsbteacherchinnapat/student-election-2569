@@ -1,0 +1,2328 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบเลือกตั้งประธานนักเรียน ปีการศึกษา 2569 - โรงเรียนบ้านโนนสมบูรณ์ x Gemini AI</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Sarabun & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Sarabun', 'Inter', sans-serif;
+            background: radial-gradient(circle at top right, #eef2ff, #f5f3ff, #fafafb);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #7c3aed 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gradient-button {
+            background: linear-gradient(135deg, #2563eb 0%, #4f46e5 50%, #7c3aed 100%);
+            transition: all 0.3s ease;
+        }
+        .gradient-button:hover {
+            background: linear-gradient(135deg, #1d4ed8 0%, #4338ca 50%, #6d28d9 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.4);
+        }
+        .ai-gradient-bg {
+            background: linear-gradient(135deg, #f5f3ff 0%, #e0e7ff 100%);
+        }
+        .candidate-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .candidate-card:hover {
+            transform: translateY(-8px);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c7d2fe;
+            border-radius: 99px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a5b4fc;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-800 antialiased overflow-x-hidden">
+
+    <!-- Top Decorative Line -->
+    <div class="h-2 w-full gradient-button"></div>
+
+    <!-- Main Navigation Bar with School Pride -->
+    <header class="bg-white/80 backdrop-blur-md border-b border-slate-100 sticky top-0 z-40 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <img src="https://img2.pic.in.th/---3---15534f60e59b0a42.png" 
+                     alt="โลโก้โรงเรียนบ้านโนนสมบูรณ์" 
+                     class="h-12 w-auto object-contain hover:scale-105 transition-transform"
+                     onerror="this.onerror=null; this.src='https://placehold.co/100x100/1e3a8a/ffffff?text=BNS';">
+                <div>
+                    <h1 class="font-extrabold text-slate-800 text-sm sm:text-base leading-tight tracking-wide">โรงเรียนบ้านโนนสมบูรณ์</h1>
+                    <p class="text-xs text-slate-500 font-medium">สพป.อุบลราชธานี เขต 4</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <!-- Live status indicator -->
+                <span class="relative flex h-3 w-3">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                </span>
+                <span class="text-xs font-semibold text-emerald-600 hidden sm:inline-block">ระบบสถิติและ Gemini AI ทำงานแบบเรียลไทม์</span>
+                
+                <!-- Admin Dashboard Toggle Button -->
+                <button id="btn-admin-panel-toggle" onclick="toggleAdminView()" class="ml-4 px-3 py-1.5 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 hover:text-slate-900 rounded-lg transition-colors flex items-center gap-1.5">
+                    <i class="fa-solid fa-lock"></i>
+                    <span>แอดมิน</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- LOADING OVERLAY: App initialization barrier -->
+        <div id="loading-overlay" class="fixed inset-0 bg-white/90 backdrop-blur-sm flex flex-col justify-center items-center z-50 transition-opacity duration-300">
+            <div class="relative flex items-center justify-center">
+                <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-indigo-600"></div>
+                <img src="https://img2.pic.in.th/---3---15534f60e59b0a42.png" alt="BNS Logo" class="absolute w-8 h-8 rounded-full" onerror="this.onerror=null; this.src='https://placehold.co/50x50/3b82f6/ffffff?text=B';">
+            </div>
+            <p class="mt-4 text-slate-600 font-semibold tracking-wider text-sm animate-pulse">กำลังประมวลผลข้อมูลและเชื่อมต่อ Gemini AI...</p>
+        </div>
+
+        <!-- APP CONTENT VIEWS -->
+        <div id="app-views-container">
+
+            <!-- ================= VIEW 1: HOME PAGE ================= -->
+            <section id="view-home" class="space-y-10 block">
+                
+                <!-- Welcome & Hero Section -->
+                <div class="text-center space-y-4 max-w-3xl mx-auto">
+                    <div class="flex justify-center">
+                        <div class="p-4 bg-white rounded-3xl shadow-xl shadow-indigo-100 border border-slate-50 transition-transform hover:scale-105 duration-300">
+                            <img src="https://img2.pic.in.th/---3---15534f60e59b0a42.png" 
+                                 alt="โลโก้โรงเรียนบ้านโนนสมบูรณ์" 
+                                 class="h-28 sm:h-36 w-auto object-contain"
+                                 onerror="this.onerror=null; this.src='https://placehold.co/150x150/1e3a8a/ffffff?text=BNS';">
+                        </div>
+                    </div>
+                    <div class="space-y-2 mt-4">
+                        <span class="px-4 py-1.5 text-xs font-extrabold text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-full inline-block uppercase tracking-widest">
+                            <i class="fa-solid fa-robot mr-1.5 text-indigo-500"></i> ขับเคลื่อนด้วยพลัง AI อัจฉริยะ
+                        </span>
+                        <h2 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-none">
+                            เลือกตั้งประธานนักเรียน
+                        </h2>
+                        <h3 class="text-xl sm:text-2xl font-bold gradient-text">
+                            ปีการศึกษา 2569 โรงเรียนบ้านโนนสมบูรณ์
+                        </h3>
+                        <p class="text-slate-500 text-xs sm:text-sm max-w-md mx-auto leading-relaxed">
+                            ขอเชิญนักเรียนร่วมแสดงพลังประชาธิปไตย ลงคะแนนเสียงอย่างโปร่งใส พร้อมสัมผัสระบบวิเคราะห์นโยบายด้วยปัญญาประดิษฐ์ Gemini AI!
+                        </p>
+                    </div>
+
+                    <!-- Giant Interactive Vote Button -->
+                    <div class="pt-4">
+                        <button onclick="goToLoginView()" class="gradient-button text-white text-lg sm:text-xl font-bold px-12 py-5 rounded-2xl shadow-lg hover:shadow-indigo-300/50 w-full sm:w-auto inline-flex items-center justify-center gap-3 group">
+                            <i class="fa-solid fa-box-archive text-xl animate-bounce"></i>
+                            <span>ลงคะแนนเลือกตั้ง</span>
+                            <i class="fa-solid fa-arrow-right transition-transform group-hover:translate-x-1.5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Real-Time Stats Overview Dashboard -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
+                    <!-- Stat Card 1: Turnout Number -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4 transition-all hover:shadow-md">
+                        <div class="p-4 rounded-xl bg-blue-50 text-blue-600">
+                            <i class="fa-solid fa-users text-2xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">ผู้มาใช้สิทธิ์ (คน)</p>
+                            <h4 class="text-3xl font-black text-slate-800 tracking-tight">
+                                <span id="stat-turnout-count-num">0</span> / <span id="stat-turnout-total-num">31</span>
+                            </h4>
+                            <p class="text-xs text-blue-600 font-semibold mt-0.5">จากนักเรียนผู้มีสิทธิ์โหวตในระบบ</p>
+                        </div>
+                    </div>
+
+                    <!-- Stat Card 2: Turnout Percent -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4 transition-all hover:shadow-md">
+                        <div class="p-4 rounded-xl bg-purple-50 text-purple-600">
+                            <i class="fa-solid fa-chart-pie text-2xl"></i>
+                        </div>
+                        <div class="flex-grow">
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">เปอร์เซ็นต์การใช้สิทธิ์</p>
+                            <div class="flex items-baseline gap-2">
+                                <h4 class="text-3xl font-black text-slate-800 tracking-tight">
+                                    <span id="stat-turnout-percent-num">0.00</span>%
+                                </h4>
+                            </div>
+                            <!-- Live Progress bar -->
+                            <div class="w-full bg-slate-100 h-2 rounded-full mt-2 overflow-hidden">
+                                <div id="stat-turnout-bar" class="bg-gradient-to-r from-blue-500 to-purple-500 h-full rounded-full transition-all duration-1000" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stat Card 3: Non Voted Count -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4 transition-all hover:shadow-md">
+                        <div class="p-4 rounded-xl bg-rose-50 text-rose-600">
+                            <i class="fa-solid fa-clock text-2xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">ผู้ยังไม่ได้ใช้สิทธิ์</p>
+                            <h4 class="text-3xl font-black text-slate-800 tracking-tight">
+                                <span id="stat-remaining-count-num">31</span>
+                            </h4>
+                            <p class="text-xs text-rose-600 font-semibold mt-0.5">รอการลงคะแนนประชาธิปไตย</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Double Column Dashboard: Left (Live Results & AI Insights), Right (AI Voting Advisor Chatbot) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    
+                    <!-- Left Column: Chart & AI Insights (Col span: 7) -->
+                    <div class="lg:col-span-7 space-y-8">
+                        
+                        <!-- Live Results Chart Visualization -->
+                        <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-xl shadow-slate-100/50">
+                            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b border-slate-50">
+                                <div>
+                                    <span class="px-2.5 py-1 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-full inline-block mb-1.5">
+                                        <i class="fa-solid fa-bolt mr-1"></i> Live Update
+                                    </span>
+                                    <h4 class="text-xl font-extrabold text-slate-800">ผลคะแนนเลือกตั้งแบบเรียลไทม์</h4>
+                                    <p class="text-xs text-slate-400 font-medium">คะแนนดิบจะถูกนับทันทีหลังจากกดปุ่มส่งสิทธิ์เพื่อความโปร่งใสสูงสุด</p>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <span class="text-xs font-medium text-slate-400">วิธีแสดงผล:</span>
+                                    <span class="inline-flex rounded-lg shadow-sm bg-slate-50 p-1">
+                                        <button onclick="setChartType('bar')" id="chart-type-bar" class="px-3 py-1 text-xs font-bold rounded-md bg-white text-indigo-600 shadow-sm transition-all">กราฟแท่ง</button>
+                                        <button onclick="setChartType('doughnut')" id="chart-type-doughnut" class="px-3 py-1 text-xs font-bold rounded-md text-slate-500 hover:text-indigo-600 transition-all">กราฟวงกลม</button>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="relative w-full min-h-[300px] flex justify-center items-center">
+                                <canvas id="live-results-chart" class="max-h-[320px] w-full"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- AI Real-Time Election Analyst Insight -->
+                        <div class="bg-gradient-to-tr from-indigo-50 to-white p-6 rounded-3xl border border-indigo-100/80 shadow-md">
+                            <div class="flex justify-between items-center mb-4">
+                                <div class="flex items-center gap-2">
+                                    <div class="p-2 rounded-xl bg-indigo-100 text-indigo-600">
+                                        <i class="fa-solid fa-wand-magic-sparkles text-lg animate-pulse"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-base font-black text-slate-800">รายงานวิเคราะห์ผลคะแนนโดย Gemini AI</h4>
+                                        <p class="text-[10px] text-slate-400 font-medium">สังเคราะห์สถานการณ์การเลือกตั้งและประมวลผลทันที</p>
+                                    </div>
+                                </div>
+                                <button onclick="requestAIElectionAnalysis()" id="btn-request-ai-report" class="px-4 py-2 bg-indigo-600 text-white font-bold text-xs rounded-xl shadow-sm hover:bg-indigo-700 hover:shadow transition-all flex items-center gap-1.5">
+                                    <i class="fa-solid fa-microchip"></i>
+                                    <span>อัปเดตบทวิเคราะห์</span>
+                                </button>
+                            </div>
+
+                            <div id="ai-report-container" class="bg-white/90 border border-slate-50 rounded-2xl p-4 min-h-[100px] flex flex-col justify-center relative">
+                                <!-- Default Message before generation -->
+                                <div id="ai-report-placeholder" class="text-center py-4 text-slate-400 space-y-2">
+                                    <i class="fa-solid fa-brain text-2xl text-slate-300"></i>
+                                    <p class="text-xs font-medium">กดปุ่ม "อัปเดตบทวิเคราะห์" เพื่อให้ Gemini ประมวลสถิติเชิงลึกของคุณในขณะนี้</p>
+                                </div>
+
+                                <!-- Loading Status -->
+                                <div id="ai-report-loader" class="hidden flex-col items-center justify-center py-6 space-y-2 text-indigo-600">
+                                    <i class="fa-solid fa-spinner animate-spin text-3xl"></i>
+                                    <p class="text-xs font-semibold animate-pulse">Gemini กำลังร่างบทวิเคราะห์ทางประชามติ...</p>
+                                </div>
+
+                                <!-- AI Content Display -->
+                                <div id="ai-report-content" class="hidden text-xs leading-relaxed text-slate-600 space-y-2 font-medium">
+                                    <!-- Dynamic text content will go here -->
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Right Column: AI Voting Advisor Chatbot Panel (Col span: 5) -->
+                    <div class="lg:col-span-5">
+                        
+                        <div class="bg-white rounded-3xl border border-slate-100 shadow-xl overflow-hidden flex flex-col h-[520px] max-w-full">
+                            <!-- Chatbot Header -->
+                            <div class="bg-indigo-900 p-5 text-white flex items-center justify-between border-b border-indigo-950">
+                                <div class="flex items-center gap-3">
+                                    <div class="relative">
+                                        <div class="h-10 w-10 bg-indigo-700 rounded-full flex items-center justify-center text-indigo-200">
+                                            <i class="fa-solid fa-robot text-lg"></i>
+                                        </div>
+                                        <span class="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-400 border-2 border-indigo-900"></span>
+                                    </div>
+                                    <div>
+                                        <h5 class="text-sm font-black tracking-wide">พี่เลี้ยงประชาธิปไตย (AI Advisor)</h5>
+                                        <p class="text-[10px] text-indigo-300 font-medium">ปรึกษาข้อคิดเห็นและเปรียบเทียบนโยบาย</p>
+                                    </div>
+                                </div>
+                                <button onclick="resetChatHistory()" title="เริ่มบทสนทนาใหม่" class="p-2 rounded-lg bg-indigo-800 hover:bg-indigo-700 text-indigo-200 transition-colors">
+                                    <i class="fa-solid fa-rotate-left text-xs"></i>
+                                </button>
+                            </div>
+
+                            <!-- Chat Messages Display Area -->
+                            <div id="chat-messages-box" class="flex-grow p-4 overflow-y-auto space-y-3 bg-slate-50/50">
+                                <!-- Bot Welcome Bubble -->
+                                <div class="flex items-start gap-2.5 max-w-[85%]">
+                                    <div class="h-8 w-8 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center text-xs flex-shrink-0">
+                                        <i class="fa-solid fa-robot"></i>
+                                    </div>
+                                    <div class="p-3 bg-white rounded-r-2xl rounded-bl-2xl border border-slate-100 shadow-sm">
+                                        <p class="text-xs font-semibold leading-relaxed text-slate-600">
+                                            สวัสดีน้อง ๆ โรงเรียนบ้านโนนสมบูรณ์ทุกคนครับ! พี่คือบอท "พี่เลี้ยงประชาธิปไตย" ขับเคลื่อนด้วย Gemini AI พี่มีความเป็นกลางในการตอบคำถาม และพร้อมเปรียบเทียบหรือค้นหาผู้สมัครที่ตรงใจน้องมากที่สุด
+                                        </p>
+                                        <p class="text-[10px] text-indigo-500 font-bold mt-1.5">
+                                            ลองคลิกตัวเลือกด่วนด้านล่าง หรือพิมพ์คำถามที่สงสัยมาได้เลยครับ!
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Pre-configured Quick Chips -->
+                            <div class="px-4 py-2 border-t border-slate-100 bg-white flex flex-wrap gap-1.5">
+                                <button onclick="sendQuickMessage('เปรียบเทียบนโยบายของทุกหมายเลขให้หน่อย')" class="px-2.5 py-1 text-[10px] font-bold text-slate-500 bg-slate-100 rounded-full hover:bg-indigo-50 hover:text-indigo-600 transition-colors">📊 เทียบนโยบาย</button>
+                                <button onclick="sendQuickMessage('ฉันอยากได้โรงเรียนสะอาดเรียบร้อย ควรเลือกใคร')" class="px-2.5 py-1 text-[10px] font-bold text-slate-500 bg-slate-100 rounded-full hover:bg-indigo-50 hover:text-indigo-600 transition-colors">🧹 ปัญหาขยะ/สะอาด</button>
+                                <button onclick="sendQuickMessage('ทำไมการเลือกตั้งถึงสำคัญต่อนักเรียน')" class="px-2.5 py-1 text-[10px] font-bold text-slate-500 bg-slate-100 rounded-full hover:bg-indigo-50 hover:text-indigo-600 transition-colors">🗳️ ทำไมต้องเลือกตั้ง?</button>
+                            </div>
+
+                            <!-- Chat Input Box -->
+                            <form onsubmit="handleSendUserChatMessage(event)" class="p-3 border-t border-slate-100 bg-white flex gap-2">
+                                <input type="text" id="chat-user-input" required autocomplete="off"
+                                       class="flex-grow px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all placeholder:text-slate-400"
+                                       placeholder="พิมพ์คุยกับ AI วิเคราะห์นโยบาย...">
+                                <button type="submit" id="btn-send-chat" class="p-3 bg-indigo-600 text-white rounded-xl shadow hover:bg-indigo-700 transition-colors flex items-center justify-center">
+                                    <i class="fa-solid fa-paper-plane text-xs"></i>
+                                </button>
+                            </form>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- ================= VIEW 2: LOGIN / STUDENT NAME VERIFICATION ================= -->
+            <section id="view-login" class="max-w-md mx-auto space-y-6 hidden pt-4">
+                
+                <button onclick="goToHomeView()" class="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-slate-800 transition-colors">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>กลับหน้าหลัก</span>
+                </button>
+
+                <div class="bg-white rounded-3xl border border-slate-100 shadow-xl p-8 space-y-6">
+                    <div class="text-center space-y-2">
+                        <div class="inline-flex p-3 bg-indigo-50 text-indigo-600 rounded-2xl mb-2">
+                            <i class="fa-solid fa-address-book text-2xl"></i>
+                        </div>
+                        <h4 class="text-2xl font-black text-slate-800">ค้นหารายชื่อของคุณ</h4>
+                        <p class="text-xs text-slate-500">กรุณาพิมพ์หรือค้นหาชื่อ-สกุลของคุณจากบัญชีเพื่อยืนยันสิทธิ์ลงคะแนน</p>
+                    </div>
+
+                    <!-- Searchable Student Combobox -->
+                    <form onsubmit="handleStudentLogin(event)" class="space-y-4">
+                        <div class="relative">
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">ชื่อ-นามสกุล นักเรียน</label>
+                            
+                            <!-- Search Input -->
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                </div>
+                                <input type="text" id="student-search-input" autocomplete="off"
+                                       onfocus="openStudentDropdown()"
+                                       oninput="filterStudentSearchList()"
+                                       class="w-full pl-11 pr-10 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all placeholder:text-slate-400"
+                                       placeholder="พิมพ์ค้นหาชื่อของคุณ...">
+                                <button type="button" onclick="toggleStudentDropdown()" class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-indigo-500">
+                                    <i class="fa-solid fa-chevron-down text-xs"></i>
+                                </button>
+                            </div>
+
+                            <!-- Hidden storage for chosen student profile -->
+                            <input type="hidden" id="selected-student-id-field">
+
+                            <!-- Floating Options Dropdown -->
+                            <div id="student-search-dropdown" class="absolute left-0 right-0 mt-2 max-h-56 overflow-y-auto bg-white border border-slate-200 rounded-2xl shadow-2xl z-50 hidden transition-all divide-y divide-slate-50">
+                                <!-- Loaded dynamically via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Login Warning Container -->
+                        <div id="login-error-container" class="hidden p-4 rounded-2xl bg-rose-50 border border-rose-100 text-rose-700 text-xs flex items-start gap-2.5">
+                            <i class="fa-solid fa-circle-exclamation text-base mt-0.5 flex-shrink-0"></i>
+                            <span id="login-error-text" class="font-medium leading-relaxed">กรุณาค้นหาและเลือกรายชื่อของคุณก่อนเข้าสู่ระบบ</span>
+                        </div>
+
+                        <button type="submit" class="w-full gradient-button text-white font-bold py-4 rounded-2xl flex items-center justify-center gap-2 text-base shadow-md">
+                            <i class="fa-solid fa-right-to-bracket"></i>
+                            <span>เข้าสู่ระบบเพื่อลงคะแนน</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-100 rounded-2xl p-4 text-center">
+                    <p class="text-xs text-slate-400 font-medium">หมายเหตุ: เพื่อความเป็นส่วนตัวสูงสุด ข้อมูลคะแนนเสียงจะถูกบันทึกเป็นสถิติมลทินโดยไม่ระบุว่าใครลงคะแนนให้หมายเลขใด</p>
+                </div>
+
+            </section>
+
+            <!-- ================= VIEW 3: VOTING BALLOT PAGE ================= -->
+            <section id="view-voting" class="space-y-8 hidden pt-4">
+                
+                <!-- Ballot Header -->
+                <div class="bg-indigo-900 text-white rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shadow-xl">
+                    <div class="space-y-1 flex-grow">
+                        <span class="px-2.5 py-1 text-[10px] font-bold text-indigo-300 bg-indigo-950/40 rounded-full inline-block uppercase tracking-wider">
+                            บัตรเลือกตั้งอิเล็กทรอนิกส์ (E-Ballot Card)
+                        </span>
+                        <h4 class="text-xl sm:text-2xl font-black">โปรดทำเครื่องหมายเลือกผู้สมัครที่ท่านต้องการได้เพียง 1 หมายเลข</h4>
+                        <p class="text-xs text-indigo-200">ระบบเลือกตั้งประธานนักเรียน โรงเรียนบ้านโนนสมบูรณ์ ประจำปีการศึกษา 2569</p>
+                    </div>
+                    <div class="bg-white/10 px-4 py-2 rounded-xl flex items-center gap-2 border border-white/10 flex-shrink-0">
+                        <i class="fa-solid fa-circle-user text-indigo-300"></i>
+                        <span class="text-xs font-bold text-indigo-100">ผู้ใช้สิทธิ์: <span id="current-voter-id-display" class="text-white text-sm font-black underline underline-offset-4 tracking-wider">-</span></span>
+                    </div>
+                </div>
+
+                <!-- Ballot Candidates Dynamic Grid -->
+                <div>
+                    <h5 class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">รายชื่อผู้สมัครรับการเลือกตั้ง</h5>
+                    <div id="ballot-candidates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <!-- Loaded dynamically via JS -->
+                    </div>
+                </div>
+
+                <!-- Bottom Voting Action Bar -->
+                <div class="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white p-6 rounded-3xl border border-slate-100 shadow-xl">
+                    <div class="flex items-center gap-3">
+                        <div id="selected-summary-badge" class="h-12 w-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-500 font-black text-xl border-2 border-slate-200">
+                            -
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">หมายเลขที่ท่านเลือก</p>
+                            <h6 id="selected-summary-text" class="text-base font-extrabold text-slate-700">ยังไม่ได้เลือกหมายเลข</h6>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4 w-full sm:w-auto">
+                        <button onclick="cancelVotingAndGoHome()" class="flex-1 sm:flex-none px-6 py-4 rounded-2xl text-slate-500 hover:bg-slate-50 font-bold text-sm transition-colors text-center border border-slate-200">
+                            ยกเลิก
+                        </button>
+                        <button onclick="openConfirmVoteModal()" id="btn-submit-vote" disabled
+                                class="flex-1 sm:flex-none gradient-button text-white px-8 py-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none">
+                            <i class="fa-solid fa-square-check"></i>
+                            <span>ยืนยันการลงคะแนน</span>
+                        </button>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- ================= VIEW 4: SUCCESS COUNTDOWN SCREEN ================= -->
+            <section id="view-success" class="max-w-md mx-auto space-y-6 hidden pt-12">
+                
+                <div class="bg-white rounded-3xl border border-slate-100 shadow-2xl p-8 text-center space-y-6">
+                    <!-- Giant Animated Checkmark -->
+                    <div class="flex justify-center">
+                        <div class="h-24 w-24 rounded-full bg-emerald-100 border-4 border-emerald-50 text-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-100">
+                            <i class="fa-solid fa-check text-4xl animate-bounce"></i>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <h4 class="text-2xl font-black text-slate-800">ท่านลงคะแนนเรียบร้อย ขอบคุณที่ใช้สิทธิ์</h4>
+                        <p class="text-indigo-600 font-extrabold text-lg">บันทึกสิทธิ์ประชาธิปไตยเรียบร้อยแล้ว!</p>
+                        <p class="text-xs text-slate-400 max-w-xs mx-auto">คะแนนของคุณถูกรวมเข้าระบบส่วนกลางโดยไม่ระบุตัวตน และบันทึกประวัติการใช้สิทธิ์ของท่านแล้วเรียบร้อย เพื่อความโปร่งใสและยุติธรรม</p>
+                    </div>
+
+                    <!-- Countdown Timer Ring -->
+                    <div class="pt-4 flex flex-col items-center justify-center gap-2">
+                        <div class="relative flex items-center justify-center h-16 w-16">
+                            <!-- Circular Progress track -->
+                            <svg class="absolute w-full h-full transform -rotate-90">
+                                <circle cx="32" cy="32" r="28" stroke="#e2e8f0" stroke-width="4" fill="transparent" />
+                                <circle id="countdown-circle" cx="32" cy="32" r="28" stroke="#10b981" stroke-width="4" fill="transparent" 
+                                        stroke-dasharray="175.92" stroke-dashoffset="0" class="transition-all duration-1000" />
+                            </svg>
+                            <span id="countdown-number" class="text-xl font-black text-slate-700">3</span>
+                        </div>
+                        <span class="text-xs text-slate-400 font-semibold tracking-wider">กำลังนำท่านกลับสู่หน้าหลักอัตโนมัติ</span>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- ================= VIEW 5: ADMIN / BACKEND PANEL ================= -->
+            <section id="view-admin" class="space-y-6 hidden pt-4">
+                
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <button onclick="goToHomeView()" class="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-slate-800 transition-colors">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>กลับหน้าหลัก (ปิดแอดมิน)</span>
+                    </button>
+                    <div class="flex gap-2">
+                        <button onclick="confirmResetVotes()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 border border-rose-100 hover:bg-rose-100 transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-trash-arrow-up"></i>
+                            <span>รีเซ็ตล้างคะแนนโหวตทั้งหมด</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 space-y-4 shadow-xl">
+                    <div class="flex items-center gap-3">
+                        <div class="h-12 w-12 rounded-2xl bg-white/10 flex items-center justify-center text-indigo-300">
+                            <i class="fa-solid fa-chart-line text-2xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-xl font-black">ระบบหลังบ้านผู้ดูแลความโปร่งใส (Admin Panel)</h4>
+                            <p class="text-xs text-indigo-200">ตรวจสอบผู้มาใช้สิทธิ์ สถิติ และการจัดการรายชื่อนักเรียน สพป.อุบลราชธานี เขต 4</p>
+                        </div>
+                    </div>
+
+                    <!-- Admin KPI Summary Grid -->
+                    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 pt-4 border-t border-white/10">
+                        <div class="bg-white/5 p-4 rounded-xl">
+                            <p class="text-[10px] text-indigo-200 uppercase tracking-widest font-semibold">ผู้มีสิทธิ์ทั้งหมด</p>
+                            <h5 class="text-2xl font-black">
+                                <span id="admin-kpi-total-num">0</span> คน
+                            </h5>
+                        </div>
+                        <div class="bg-white/5 p-4 rounded-xl">
+                            <p class="text-[10px] text-indigo-200 uppercase tracking-widest font-semibold">ผู้ใช้สิทธิ์แล้ว</p>
+                            <h5 class="text-2xl font-black">
+                                <span id="admin-kpi-turnout-num">0</span> คน
+                            </h5>
+                        </div>
+                        <div class="bg-white/5 p-4 rounded-xl">
+                            <p class="text-[10px] text-indigo-200 uppercase tracking-widest font-semibold">เปอร์เซ็นต์การใช้สิทธิ์</p>
+                            <h5 class="text-2xl font-black">
+                                <span id="admin-kpi-percent-num">0.00</span>%
+                            </h5>
+                        </div>
+                        <div class="bg-white/5 p-4 rounded-xl">
+                            <p class="text-[10px] text-indigo-200 uppercase tracking-widest font-semibold">ผู้ยังไม่ใช้สิทธิ์</p>
+                            <h5 class="text-2xl font-black">
+                                <span id="admin-kpi-remaining-num">0</span> คน
+                            </h5>
+                        </div>
+                        <div class="bg-white/5 p-4 rounded-xl col-span-2 lg:col-span-1 bg-indigo-600/30">
+                            <p class="text-[10px] text-indigo-200 uppercase tracking-widest font-semibold">ผู้สมัครนำอันดับ 1</p>
+                            <h5 id="admin-kpi-leader" class="text-base font-black truncate">ไม่มีคะแนน</h5>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Audit Logs List & Data Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    
+                    <!-- Dynamic Candidate Score Breakdown Stats Table -->
+                    <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm space-y-4">
+                        <h5 class="text-base font-extrabold text-slate-800">สรุปคะแนนรวมผู้สมัครแต่ละราย</h5>
+                        <div id="admin-score-breakdown-container" class="space-y-3.5">
+                            <!-- Loaded dynamically via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Realtime Audit Log of All Casted Votes -->
+                    <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm space-y-4 lg:col-span-2">
+                        <div class="flex justify-between items-center">
+                            <h5 class="text-base font-extrabold text-slate-800">ประวัติบันทึกการลงคะแนนโหวต (Audit Logs)</h5>
+                            <span class="px-2 py-1 bg-indigo-50 text-indigo-700 text-[10px] font-bold rounded-md">อัปเดตเรียลไทม์</span>
+                        </div>
+
+                        <!-- Table layout for logs -->
+                        <div class="overflow-x-auto max-h-[300px] border border-slate-100 rounded-2xl">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-100 text-slate-500 font-bold">
+                                        <th class="p-3 font-semibold">ชื่อ-นามสกุล</th>
+                                        <th class="p-3 font-semibold">ชั้น/เลขที่</th>
+                                        <th class="p-3 font-semibold">วันเวลาที่ใช้สิทธิ์</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-audit-logs-table-body">
+                                    <tr class="text-slate-400">
+                                        <td colspan="3" class="p-4 text-center">ไม่มีข้อมูลประวัติการลงคะแนนในปัจจุบัน</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Dynamic Candidate Management Module -->
+                <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-md space-y-4">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-50 pb-4">
+                        <div>
+                            <h5 class="text-lg font-extrabold text-slate-800">จัดการข้อมูลผู้สมัครเลือกตั้ง</h5>
+                            <p class="text-xs text-slate-400">แอดมินสามารถ เพิ่ม แก้ไข และลบข้อมูลผู้สมัคร รูปโปรไฟล์ และนโยบายได้แบบเรียลไทม์</p>
+                        </div>
+                        <button onclick="openAddCandidateModal()" class="px-4 py-2 bg-indigo-600 text-white font-bold text-xs rounded-xl shadow hover:bg-indigo-700 transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>เพิ่มผู้สมัครรับเลือกตั้งใหม่</span>
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto max-h-[400px] border border-slate-100 rounded-2xl">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-100 text-slate-500 font-bold text-xs">
+                                    <th class="p-3">หมายเลข</th>
+                                    <th class="p-3">รูปภาพโปรไฟล์</th>
+                                    <th class="p-3">ชื่อ-นามสกุลผู้สมัคร</th>
+                                    <th class="p-3">นโยบายหลัก</th>
+                                    <th class="p-3 text-center">การจัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-candidates-table-body">
+                                <tr>
+                                    <td colspan="5" class="p-4 text-center text-xs text-slate-400">กำลังดึงข้อมูลรายชื่อผู้สมัคร...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Dynamic Student Management Module -->
+                <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-md space-y-4">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-50 pb-4">
+                        <div>
+                            <h5 class="text-lg font-extrabold text-slate-800">จัดการรายชื่อผู้มีสิทธิ์เลือกตั้ง</h5>
+                            <p class="text-xs text-slate-400">แอดมินสามารถ เพิ่ม แก้ไข ลบรายชื่อ หรือเคลียร์รายชื่อผู้มีสิทธิ์ทั้งหมดได้ทันที</p>
+                        </div>
+                        <div class="flex gap-2 w-full sm:w-auto">
+                            <button onclick="confirmResetAllStudents()" class="px-4 py-2 bg-rose-600 text-white font-bold text-xs rounded-xl shadow hover:bg-rose-700 transition-all flex items-center gap-1.5">
+                                <i class="fa-solid fa-users-slash"></i>
+                                <span>ลบรายชื่อนักเรียนทั้งหมด</span>
+                            </button>
+                            <button onclick="openAddStudentModal()" class="px-4 py-2 bg-emerald-600 text-white font-bold text-xs rounded-xl shadow hover:bg-emerald-700 transition-all flex items-center gap-1.5">
+                                <i class="fa-solid fa-user-plus"></i>
+                                <span>เพิ่มรายชื่อนักเรียนใหม่</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto max-h-[400px] border border-slate-100 rounded-2xl">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-100 text-slate-500 font-bold text-xs">
+                                    <th class="p-3">เลขที่</th>
+                                    <th class="p-3">ชื่อ-นามสกุล</th>
+                                    <th class="p-3">ระดับชั้น</th>
+                                    <th class="p-3 text-center">สถานะใช้สิทธิ์</th>
+                                    <th class="p-3 text-center">การจัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-students-table-body">
+                                <tr>
+                                    <td colspan="5" class="p-4 text-center text-xs text-slate-400">กำลังดึงข้อมูลรายชื่อนักเรียน...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <!-- DIALOG MODALS CONTAINER -->
+    
+    <!-- Confirm Vote Modal (Confirmation Dialogue) -->
+    <div id="modal-confirm-vote" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex justify-center items-center z-50 hidden p-4">
+        <div class="bg-white rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transform scale-95 opacity-0 transition-all duration-300" id="modal-confirm-content">
+            <div class="p-6 text-center space-y-4">
+                <div class="mx-auto h-16 w-16 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center">
+                    <i class="fa-solid fa-vote-yea text-2xl"></i>
+                </div>
+                <div class="space-y-1">
+                    <h5 class="text-lg font-black text-slate-800">ยืนยันการลงคะแนน</h5>
+                    <p class="text-xs text-slate-400 leading-relaxed">กรุณาตรวจสอบผู้สมัครที่เลือกอย่างถี่ถ้วน <br>เนื่องจากเมื่อกดยืนยันแล้ว <span class="font-bold text-indigo-600">จะไม่สามารถย้อนกลับมาแก้ไข</span> ได้ในภายหลัง</p>
+                </div>
+                <div class="p-3 bg-indigo-50/70 rounded-2xl flex items-center justify-center gap-3 border border-indigo-100/50">
+                    <span id="confirm-candidate-badge" class="h-10 w-10 bg-indigo-600 text-white font-extrabold text-lg rounded-xl flex items-center justify-center flex-shrink-0">1</span>
+                    <span id="confirm-candidate-policy" class="text-xs font-bold text-indigo-900 text-left line-clamp-2 truncate max-w-[200px]">นโยบาย</span>
+                </div>
+            </div>
+            <div class="bg-slate-50 p-4 flex gap-3 border-t border-slate-100">
+                <button onclick="closeConfirmVoteModal()" class="flex-1 py-3 text-slate-500 font-bold text-xs bg-white border border-slate-200 rounded-xl hover:bg-slate-100 transition-colors">ย้อนกลับ</button>
+                <button onclick="submitVoteToDatabase()" id="btn-final-confirm" class="flex-1 py-3 text-white font-bold text-xs gradient-button rounded-xl flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span>ส่งคะแนนเสียง</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Password Verification Modal -->
+    <div id="modal-admin-auth" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex justify-center items-center z-50 hidden p-4">
+        <div class="bg-white rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transform scale-95 opacity-0 transition-all duration-300" id="modal-admin-content">
+            <div class="p-6 space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="h-10 w-10 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center">
+                        <i class="fa-solid fa-shield-halved text-lg"></i>
+                    </div>
+                    <div>
+                        <h5 class="text-base font-extrabold text-slate-800">พื้นที่จำกัดความปลอดภัย</h5>
+                        <p class="text-[10px] text-slate-400 font-medium">โปรดป้อนรหัสผ่านเข้าถึงผู้ดูแลระบบ</p>
+                    </div>
+                </div>
+                <div>
+                    <input type="password" id="admin-password-input" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-center tracking-widest" placeholder="ป้อนรหัสผ่านแอดมิน">
+                </div>
+                <div id="admin-auth-error-msg" class="hidden p-3 bg-rose-50 text-rose-600 rounded-xl text-xs font-semibold leading-relaxed">
+                    รหัสผ่านไม่ถูกต้อง โปรดลองอีกครั้ง
+                </div>
+            </div>
+            <div class="bg-slate-50 p-4 flex gap-3 border-t border-slate-100">
+                <button onclick="closeAdminAuthModal()" class="flex-1 py-2.5 text-slate-500 font-bold text-xs bg-white border border-slate-200 rounded-xl hover:bg-slate-100 transition-colors">ปิดหน้าต่าง</button>
+                <button onclick="verifyAdminPassword()" class="flex-1 py-2.5 text-white font-bold text-xs gradient-button rounded-xl">ยืนยันรหัส</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Candidate Profile Modal -->
+    <div id="modal-candidate-editor" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex justify-center items-center z-50 hidden p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md overflow-hidden shadow-2xl transform scale-95 opacity-0 transition-all duration-300" id="modal-candidate-content">
+            <div class="p-6 space-y-4">
+                <div class="flex items-center gap-3 border-b border-slate-50 pb-3">
+                    <div class="h-10 w-10 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center">
+                        <i class="fa-solid fa-user-tie text-lg"></i>
+                    </div>
+                    <div>
+                        <h5 id="candidate-editor-title" class="text-base font-extrabold text-slate-800">ข้อมูลผู้สมัครเลือกตั้ง</h5>
+                        <p class="text-[10px] text-slate-400 font-medium">จัดการหมายเลข ชื่อ นโยบาย และรูปภาพประจำตัว</p>
+                    </div>
+                </div>
+
+                <form onsubmit="saveCandidateForm(event)" class="space-y-3.5 text-xs">
+                    <input type="hidden" id="editor-candidate-id">
+                    
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="col-span-1">
+                            <label for="editor-candidate-number" class="block font-bold text-slate-500 uppercase tracking-wider mb-1">หมายเลข (เบอร์)</label>
+                            <input type="number" id="editor-candidate-number" required min="1" max="99"
+                                   class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div class="col-span-2">
+                            <label for="editor-candidate-name" class="block font-bold text-slate-500 uppercase tracking-wider mb-1">ชื่อผู้สมัคร/ชื่อกลุ่ม</label>
+                            <input type="text" id="editor-candidate-name" required
+                                   class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="editor-candidate-policy" class="block font-bold text-slate-500 uppercase tracking-wider mb-1">นโยบายหลัก</label>
+                        <textarea id="editor-candidate-policy" required rows="2" placeholder="เช่น โรงเรียนสะอาด ปราศจากขยะ..."
+                                  class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                    </div>
+
+                    <div>
+                        <label for="editor-candidate-image" class="block font-bold text-slate-500 uppercase tracking-wider mb-1">ลิ้งก์รูปภาพโปรไฟล์ (URL รูปภาพ)</label>
+                        <input type="text" id="editor-candidate-image" placeholder="https://img2.pic.in.th/tempImageMXRaQs.jpg"
+                               class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <p class="text-[9px] text-slate-400 mt-1">สามารถใส่ URL รูปภาพโดยตรงเพื่อแสดงผล หรือเว้นว่างไว้เพื่อใช้รูปภาพตัวอย่าง</p>
+                    </div>
+
+                    <div class="flex gap-3 border-t border-slate-100 pt-4">
+                        <button type="button" onclick="closeCandidateEditorModal()" class="flex-1 py-2.5 text-slate-500 font-bold text-xs bg-white border border-slate-200 rounded-xl hover:bg-slate-100 transition-colors">ยกเลิก</button>
+                        <button type="submit" class="flex-1 py-2.5 text-white font-bold text-xs gradient-button rounded-xl shadow-sm">บันทึกข้อมูล</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Student Profile Modal -->
+    <div id="modal-student-editor" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex justify-center items-center z-50 hidden p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md overflow-hidden shadow-2xl transform scale-95 opacity-0 transition-all duration-300" id="modal-student-content">
+            <div class="p-6 space-y-4">
+                <div class="flex items-center gap-3 border-b border-slate-50 pb-3">
+                    <div class="h-10 w-10 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center">
+                        <i class="fa-solid fa-user-gear text-lg"></i>
+                    </div>
+                    <div>
+                        <h5 id="student-editor-title" class="text-base font-extrabold text-slate-800">ข้อมูลผู้มีสิทธิ์เลือกตั้ง</h5>
+                        <p class="text-[10px] text-slate-400 font-medium">จัดการข้อมูลส่วนตัว ชื่อ ชั้น และเลขที่</p>
+                    </div>
+                </div>
+
+                <form onsubmit="saveStudentForm(event)" class="space-y-3.5 text-xs">
+                    <input type="hidden" id="editor-student-id">
+                    
+                    <div>
+                        <label for="editor-student-name" class="block font-bold text-slate-500 uppercase tracking-wider mb-1">ชื่อ-นามสกุล (เช่น เด็กชายสมชาย ยอดรัก)</label>
+                        <input type="text" id="editor-student-name" required
+                               class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="editor-student-grade" class="block font-bold text-slate-500 uppercase tracking-wider mb-1">ระดับชั้น (เช่น ม.1, ป.6)</label>
+                            <input type="text" id="editor-student-grade" required placeholder="ม.1"
+                                   class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label for="editor-student-roll" class="block font-bold text-slate-500 uppercase tracking-wider mb-1">เลขที่ (เช่น 1, 15)</label>
+                            <input type="number" id="editor-student-roll" required min="1" max="99"
+                                   class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-3 rounded-xl text-[11px] text-slate-400 leading-relaxed font-semibold">
+                        <i class="fa-solid fa-triangle-exclamation mr-1 text-indigo-500"></i>การเพิ่มหรือแก้ไขจะอัปเดตระบบสถิติดาวน์โหลดทั้งหมดแบบเรียลไทม์
+                    </div>
+
+                    <div class="flex gap-3 border-t border-slate-100 pt-4">
+                        <button type="button" onclick="closeStudentEditorModal()" class="flex-1 py-2.5 text-slate-500 font-bold text-xs bg-white border border-slate-200 rounded-xl hover:bg-slate-100 transition-colors">ยกเลิก</button>
+                        <button type="submit" class="flex-1 py-2.5 text-white font-bold text-xs gradient-button rounded-xl shadow-sm">บันทึกข้อมูล</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Beautiful Status Alert Modal (Replacement of alert()) -->
+    <div id="modal-alert" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex justify-center items-center z-[60] hidden p-4">
+        <div class="bg-white rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl p-6 text-center space-y-4 transform scale-95 opacity-0 transition-all duration-300" id="modal-alert-content">
+            <div id="alert-icon-wrapper" class="mx-auto h-16 w-16 rounded-full flex items-center justify-center">
+                <i id="alert-icon" class="text-2xl"></i>
+            </div>
+            <div class="space-y-1">
+                <h5 id="alert-title" class="text-lg font-black text-slate-800">แจ้งเตือนข้อมูล</h5>
+                <p id="alert-message" class="text-xs text-slate-400 leading-relaxed">รายละเอียดข้อความ</p>
+            </div>
+            <div id="alert-buttons-container" class="flex gap-3">
+                <button id="alert-btn-cancel" onclick="closeAlertModal(false)" class="flex-1 py-3 text-slate-500 font-bold text-xs bg-slate-100 border border-slate-200 rounded-xl hover:bg-slate-200 transition-colors hidden">ยกเลิก</button>
+                <button id="alert-btn-confirm" onclick="closeAlertModal(true)" class="flex-1 py-3 text-white font-bold text-xs gradient-button rounded-xl shadow-sm">รับทราบ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footnote Credits -->
+    <footer class="bg-white border-t border-slate-100 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-1">
+            <p class="text-xs text-slate-400 font-bold">&copy; 2026 โรงเรียนบ้านโนนสมบูรณ์. สพป.อุบลราชธานี เขต 4. สงวนลิขสิทธิ์ทั้งหมดตามกฎระเบียบของระบบการลงสิทธิ์อิเล็กทรอนิกส์</p>
+            <p class="text-[10px] text-slate-300 font-semibold uppercase tracking-wider">ขับเคลื่อนโดยระบบฐานข้อมูลคลาวด์และปัญญาประดิษฐ์เพื่อความยุติธรรม</p>
+        </div>
+    </footer>
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global Config Environment & App Context
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'student-election-2026';
+        
+        // Default Firebase Config (or fallback for local sandbox execution)
+        let firebaseConfig = {
+            apiKey: "AIzaSyDummyKey-ForTestingPurposeOnly2569",
+            authDomain: "dummy-election.firebaseapp.com",
+            projectId: "dummy-election",
+            storageBucket: "dummy-election.appspot.com",
+            messagingSenderId: "123456789",
+            appId: "1:123456789:web:abcdef"
+        };
+        
+        if (typeof __firebase_config !== 'undefined') {
+            try {
+                firebaseConfig = JSON.parse(__firebase_config);
+            } catch (err) {
+                console.error("Invalid firebase config from environment, using sandbox default.", err);
+            }
+        }
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        // Core Application State
+        let currentVotedData = []; // Array of all casted votes from Firestore
+        let currentStudentsData = []; // Student roster database array
+        let currentCandidatesData = []; // Candidates database array
+        let chartInstance = null; // ChartJS container reference
+        let chartType = 'bar'; // Current visible chart ('bar' | 'doughnut')
+        let currentSelectedCandidateNum = null; // Currently chosen voter option
+        let sessionVoterId = null; // Verified Student ID in this voting workflow
+        let isAdminLoggedIn = false; // Flag representing backend access authority
+
+        // Color palette for candidates in chart
+        const colorPalette = [
+            { bg: "rgba(59, 130, 246, 0.8)", border: "rgba(59, 130, 246, 1)" },   // Blue
+            { bg: "rgba(168, 85, 247, 0.8)", border: "rgba(168, 85, 247, 1)" }, // Purple
+            { bg: "rgba(244, 63, 94, 0.8)", border: "rgba(244, 63, 94, 1)" },   // Rose
+            { bg: "rgba(16, 185, 129, 0.8)", border: "rgba(16, 185, 129, 1)" },   // Emerald
+            { bg: "rgba(245, 158, 11, 0.8)", border: "rgba(245, 158, 11, 1)" },   // Amber
+            { bg: "rgba(6, 182, 212, 0.8)", border: "rgba(6, 182, 212, 1)" }     // Cyan
+        ];
+
+        // Processed Candidate Metadata mapping
+        let candidatesMetadata = {};
+
+        // Rule 3: Auth Before Queries - We orchestrate sign-in sequence FIRST
+        async function runAuthentication() {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.warn("Authentication failed, falling back to local simulation.", error);
+            }
+        }
+
+        const activeCounters = {};
+        function animateValue(id, end, duration = 800) {
+            const obj = document.getElementById(id);
+            if (!obj) return;
+            
+            let start = 0;
+            const currentText = obj.innerText;
+            const matches = currentText.match(/^([\d.]+)/);
+            if (matches) {
+                start = parseFloat(matches[1]);
+            }
+            
+            if (start === end) {
+                obj.innerText = formatNumberForId(id, end);
+                return;
+            }
+
+            if (activeCounters[id]) {
+                cancelAnimationFrame(activeCounters[id]);
+            }
+
+            const startTime = performance.now();
+            
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                
+                // Ease out quad formula
+                const easeProgress = progress * (2 - progress);
+                const value = start + (end - start) * easeProgress;
+                
+                obj.innerText = formatNumberForId(id, value);
+                
+                if (progress < 1) {
+                    activeCounters[id] = requestAnimationFrame(update);
+                } else {
+                    obj.innerText = formatNumberForId(id, end);
+                    delete activeCounters[id];
+                }
+            }
+            
+            activeCounters[id] = requestAnimationFrame(update);
+        }
+
+        function formatNumberForId(id, val) {
+            if (id.includes('percent')) {
+                return val.toFixed(2);
+            }
+            return Math.round(val);
+        }
+
+        window.onload = async function() {
+            await runAuthentication();
+            
+            // Rule 1: Strict Paths used. '/artifacts/{appId}/public/data/...'
+            const studentsCollectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'students');
+            const votesCollectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'votes');
+            const candidatesCollectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'candidates');
+
+            // 1. Listen to Candidate Database
+            onSnapshot(candidatesCollectionRef, async (snapshot) => {
+                const cands = [];
+                snapshot.forEach((doc) => {
+                    cands.push({
+                        id: doc.id,
+                        ...doc.data()
+                    });
+                });
+
+                if (cands.length === 0) {
+                    console.log("Seeding default candidates...");
+                    await seedDefaultCandidates();
+                    return;
+                }
+
+                // Sort candidates by candidate Number
+                cands.sort((a, b) => (a.candidateNo || 0) - (b.candidateNo || 0));
+                currentCandidatesData = cands;
+
+                rebuildCandidatesMetadata();
+                renderBallotCandidates();
+                renderAdminCandidatesTable();
+                updateDashboardStatistics();
+            }, (error) => {
+                console.error("Firestore candidates listener error: ", error);
+                simulateLocalDataFallback();
+            });
+
+            // 2. Listen to Student Roster
+            onSnapshot(studentsCollectionRef, async (snapshot) => {
+                const students = [];
+                snapshot.forEach((doc) => {
+                    students.push({
+                        id: doc.id,
+                        ...doc.data()
+                    });
+                });
+
+                if (students.length === 0) {
+                    console.log("Seeding default 31 students...");
+                    await seedDefaultStudents();
+                    return;
+                }
+
+                students.sort((a, b) => {
+                    const gradeCompare = String(a.grade).localeCompare(String(b.grade), 'th');
+                    if (gradeCompare !== 0) return gradeCompare;
+                    return (a.rollNo || 0) - (b.rollNo || 0);
+                });
+
+                currentStudentsData = students;
+                updateDashboardStatistics();
+                renderStudentTable();
+                initSearchDropdownList();
+            }, (error) => {
+                console.error("Firestore students listener error: ", error);
+                simulateLocalDataFallback();
+            });
+
+            // 3. Listen to Casted Votes
+            onSnapshot(votesCollectionRef, (snapshot) => {
+                const votes = [];
+                snapshot.forEach((doc) => {
+                    votes.push({
+                        studentId: doc.id,
+                        ...doc.data()
+                    });
+                });
+                
+                currentVotedData = votes;
+                
+                updateDashboardStatistics();
+                renderStudentTable();
+                initSearchDropdownList();
+                
+                // Remove Loading Indicator Screen
+                document.getElementById('loading-overlay').classList.add('opacity-0');
+                setTimeout(() => {
+                    document.getElementById('loading-overlay').classList.add('hidden');
+                }, 300);
+
+            }, (error) => {
+                console.error("Firestore votes listener error: ", error);
+                simulateLocalDataFallback();
+                document.getElementById('loading-overlay').classList.add('hidden');
+            });
+        };
+
+        async function seedDefaultCandidates() {
+            const defaultCandidates = [
+                { id: "cand_1", candidateNo: 1, name: "หมายเลข 1", policy: "โรงเรียนสะอาด ปราศจากขยะ ห้องเรียนน่าอยู่ น่าเรียน", imageUrl: "https://img2.pic.in.th/tempImageMXRaQs.jpg" },
+                { id: "cand_2", candidateNo: 2, name: "หมายเลข 2", policy: "เคารพซึ่งกันและกัน ยิ้มง่าย ไหว้สวย รวยน้ำใจ", imageUrl: "https://img1.pic.in.th/images/tempImageTOGP5z.jpg" },
+                { id: "cand_3", candidateNo: 3, name: "หมายเลข 3", policy: "มีระเบียบ มีวินัย ใส่ใจคุณธรรม", imageUrl: "https://img1.pic.in.th/images/tempImageYPVcn1.jpg" },
+                { id: "cand_4", candidateNo: 4, name: "หมายเลข 4", policy: "เข้าแถวเป็นระเบียบ ตรงต่อเวลา รักษาวินัย", imageUrl: "https://img1.pic.in.th/images/tempImage79u1q6.jpg" }
+            ];
+
+            try {
+                const batch = writeBatch(db);
+                defaultCandidates.forEach(cand => {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'candidates', cand.id);
+                    batch.set(docRef, {
+                        candidateNo: cand.candidateNo,
+                        name: cand.name,
+                        policy: cand.policy,
+                        imageUrl: cand.imageUrl
+                    });
+                });
+                await batch.commit();
+            } catch (err) {
+                console.error("Batch write candidates failed", err);
+                currentCandidatesData = defaultCandidates;
+                rebuildCandidatesMetadata();
+            }
+        }
+
+        async function seedDefaultStudents() {
+            const defaultStudents = [
+                { id: "std_01", name: "เด็กชายกิตติภพ รักดี", grade: "ป.6", rollNo: 1 },
+                { id: "std_02", name: "เด็กหญิงเกศรินทร์ เรียนเก่ง", grade: "ป.6", rollNo: 2 },
+                { id: "std_03", name: "เด็กชายจิรพัฒน์ นามสมบูรณ์", grade: "ป.6", rollNo: 3 },
+                { id: "std_04", name: "เด็กหญิงชลลดา มีปัญญา", grade: "ป.6", rollNo: 4 },
+                { id: "std_05", name: "เด็กชายณัฐพงษ์ สู้ชีวิต", grade: "ป.6", rollNo: 5 },
+                { id: "std_06", name: "เด็กหญิงณัฐวดี ตั้งใจ", grade: "ม.1", rollNo: 1 },
+                { id: "std_07", name: "เด็กชายธนากร คุณธรรม", grade: "ม.1", rollNo: 2 },
+                { id: "std_08", name: "เด็กหญิงธนภรณ์ ใฝ่ดี", grade: "ม.1", rollNo: 3 },
+                { id: "std_09", name: "เด็กชายธีรเดช สามัคคี", grade: "ม.1", rollNo: 4 },
+                { id: "std_10", name: "เด็กหญิงนภัสสร อ่อนน้อม", grade: "ม.1", rollNo: 5 },
+                { id: "std_11", name: "เด็กชายปองภพ กล้าหาญ", grade: "ม.2", rollNo: 1 },
+                { id: "std_12", name: "เด็กหญิงปิยธิดา รวยน้ำใจ", grade: "ม.2", rollNo: 2 },
+                { id: "std_13", name: "เด็กชายพงศธร ซื่อสัตย์", grade: "ม.2", rollNo: 3 },
+                { id: "std_14", name: "เด็กหญิงพรชิตา ยิ้มสวย", grade: "ม.2", rollNo: 4 },
+                { id: "std_15", name: "เด็กชายพิชญุตม์ พัฒนา", grade: "ม.2", rollNo: 5 },
+                { id: "std_16", name: "เด็กหญิงพีรดา ร่วมมือ", grade: "ม.2", rollNo: 6 },
+                { id: "std_17", name: "เด็กชายภานุพงศ์ พึ่งตนเอง", grade: "ม.3", rollNo: 1 },
+                { id: "std_18", name: "เด็กหญิงรัญชิดา มุ่งมั่น", grade: "ม.3", rollNo: 2 },
+                { id: "std_19", name: "เด็กชายวรเมธ มีวินัย", grade: "ม.3", rollNo: 3 },
+                { id: "std_20", name: "เด็กหญิงวราภรณ์ รักสะอาด", grade: "ม.3", rollNo: 4 },
+                { id: "std_21", name: "เด็กชายศราววุฒิ ตรงเวลา", grade: "ม.3", rollNo: 5 },
+                { id: "std_22", name: "เด็กหญิงศศิธร ช่วยเหลือ", grade: "ม.3", rollNo: 6 },
+                { id: "std_23", name: "เด็กชายศุภณัฐ วงศ์ดี", grade: "ม.3", rollNo: 7 },
+                { id: "std_24", name: "เด็กหญิงสุพิชชา คิดบวก", grade: "ม.3", rollNo: 8 },
+                { id: "std_25", name: "เด็กชายอนันต์ สันติภาพ", grade: "ม.3", rollNo: 9 },
+                { id: "std_26", name: "เด็กหญิงอภิชญา สิ่งแวดล้อม", grade: "ม.3", rollNo: 10 },
+                { id: "std_27", name: "เด็กชายอภิสิทธิ์ รักเรียน", grade: "ม.3", rollNo: 11 },
+                { id: "std_28", name: "เด็กหญิงอลิสา อดทน", grade: "ม.3", rollNo: 12 },
+                { id: "std_29", name: "เด็กชายอัษฎาวุธ ยอดกตัญญู", grade: "ม.3", rollNo: 13 },
+                { id: "std_30", name: "เด็กหญิงอาทิตยา ใฝ่รู้", grade: "ม.3", rollNo: 14 },
+                { id: "std_31", name: "เด็กชายอิทธิพล สรณ์ประเสริฐ", grade: "ม.3", rollNo: 15 }
+            ];
+
+            try {
+                const batch = writeBatch(db);
+                defaultStudents.forEach(std => {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'students', std.id);
+                    batch.set(docRef, {
+                        name: std.name,
+                        grade: std.grade,
+                        rollNo: std.rollNo
+                    });
+                });
+                await batch.commit();
+            } catch (err) {
+                console.error("Batch write students failed", err);
+                currentStudentsData = defaultStudents;
+                updateDashboardStatistics();
+            }
+        }
+
+        function rebuildCandidatesMetadata() {
+            candidatesMetadata = {};
+            currentCandidatesData.forEach((cand, index) => {
+                const palette = colorPalette[index % colorPalette.length];
+                candidatesMetadata[cand.candidateNo] = {
+                    name: cand.name || `ผู้สมัครหมายเลข ${cand.candidateNo}`,
+                    policy: cand.policy || "ไม่มีนโยบาย",
+                    imageUrl: cand.imageUrl || "",
+                    color: palette.bg,
+                    borderColor: palette.border
+                };
+            });
+        }
+
+        function simulateLocalDataFallback() {
+            if (currentStudentsData.length === 0) {
+                currentStudentsData = [
+                    { id: "std_01", name: "เด็กชายกิตติภพ รักดี", grade: "ป.6", rollNo: 1 },
+                    { id: "std_02", name: "เด็กหญิงเกศรินทร์ เรียนเก่ง", grade: "ป.6", rollNo: 2 },
+                    { id: "std_03", name: "เด็กชายจิรพัฒน์ นามสมบูรณ์", grade: "ป.6", rollNo: 3 }
+                ];
+            }
+            if (currentCandidatesData.length === 0) {
+                currentCandidatesData = [
+                    { id: "cand_1", candidateNo: 1, name: "หมายเลข 1", policy: "โรงเรียนสะอาด ปราศจากขยะ...", imageUrl: "https://img2.pic.in.th/tempImageMXRaQs.jpg" }
+                ];
+                rebuildCandidatesMetadata();
+            }
+            if (currentVotedData.length === 0) {
+                currentVotedData = [
+                    { studentId: "std_01", candidateId: 1, studentName: "เด็กชายกิตติภพ รักดี", timestamp: new Date().toISOString() }
+                ];
+            }
+            updateDashboardStatistics();
+            renderStudentTable();
+            initSearchDropdownList();
+        }
+
+        function renderBallotCandidates() {
+            const ballotGrid = document.getElementById('ballot-candidates-grid');
+            if (!ballotGrid) return;
+
+            if (currentCandidatesData.length === 0) {
+                ballotGrid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-400 font-semibold">ไม่มีรายชื่อผู้สมัครในระบบขณะนี้</div>`;
+                return;
+            }
+
+            ballotGrid.innerHTML = currentCandidatesData.map(cand => {
+                const isSelected = cand.candidateNo === currentSelectedCandidateNum;
+                const cardClass = isSelected 
+                    ? "candidate-card bg-white rounded-3xl border-2 border-indigo-600 ring-4 ring-indigo-100 overflow-hidden shadow-md flex flex-col justify-between group"
+                    : "candidate-card bg-white rounded-3xl border-2 border-slate-200 overflow-hidden shadow-sm hover:shadow-lg cursor-pointer flex flex-col justify-between group";
+
+                const btnClass = isSelected
+                    ? "w-full py-3 border border-indigo-600 rounded-xl text-center text-xs font-bold text-white bg-indigo-600 transition-colors flex items-center justify-center gap-1.5 candidate-select-btn"
+                    : "w-full py-3 border border-slate-200 rounded-xl text-center text-xs font-bold text-slate-500 bg-slate-50 group-hover:bg-indigo-50 group-hover:text-indigo-600 group-hover:border-indigo-200 transition-colors flex items-center justify-center gap-1.5 candidate-select-btn";
+
+                const btnContent = isSelected
+                    ? `<i class="fa-solid fa-circle-check text-sm"></i> <span>เลือกหมายเลข ${cand.candidateNo} แล้ว</span>`
+                    : `<i class="fa-regular fa-circle text-sm"></i> <span>คลิกเพื่อเลือกหมายเลข ${cand.candidateNo}</span>`;
+
+                return `
+                    <div onclick="selectCandidate(${cand.candidateNo})" id="candidate-card-${cand.candidateNo}" class="${cardClass}">
+                        <div>
+                            <div class="relative overflow-hidden aspect-[4/3] bg-slate-100">
+                                <span class="absolute top-4 left-4 z-10 bg-indigo-600 text-white font-extrabold text-2xl h-12 w-12 rounded-2xl flex items-center justify-center shadow-lg transition-transform group-hover:scale-110">${cand.candidateNo}</span>
+                                <img src="${cand.imageUrl || 'https://placehold.co/400x300/e2e8f0/1e293b?text=No+Photo'}" 
+                                     alt="ผู้สมัครหมายเลข ${cand.candidateNo}" 
+                                     class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                                     onerror="this.onerror=null; this.src='https://placehold.co/400x300/e2e8f0/1e293b?text=Candidate';">
+                            </div>
+                            <div class="p-5 space-y-2">
+                                <h6 class="font-extrabold text-lg text-slate-800">${cand.name}</h6>
+                                <p class="text-xs text-indigo-600 font-semibold uppercase tracking-wider">นโยบายหลัก</p>
+                                <blockquote class="text-sm text-slate-500 font-semibold border-l-4 border-indigo-500 pl-3 py-1 bg-slate-50 rounded-r-lg line-clamp-3" title="${cand.policy}">
+                                    “${cand.policy}”
+                                </blockquote>
+                            </div>
+                        </div>
+                        <div class="p-5 pt-0">
+                            <div class="${btnClass}">
+                                ${btnContent}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateDashboardStatistics() {
+            const totalEligibleVoters = currentStudentsData.length || 31;
+            const turnoutCount = currentVotedData.length;
+            const turnoutPercent = totalEligibleVoters > 0 ? parseFloat(((turnoutCount / totalEligibleVoters) * 100).toFixed(2)) : 0.00;
+            const remainingCount = totalEligibleVoters - turnoutCount;
+
+            // Recalculate Candidate Scores
+            const candidateScores = {};
+            currentCandidatesData.forEach(cand => {
+                candidateScores[cand.candidateNo] = 0;
+            });
+            currentVotedData.forEach(vote => {
+                const cid = vote.candidateId;
+                if (candidateScores[cid] !== undefined) {
+                    candidateScores[cid]++;
+                }
+            });
+
+            // Trigger smooth count-up animations for main UI
+            animateValue('stat-turnout-count-num', turnoutCount);
+            animateValue('stat-turnout-total-num', totalEligibleVoters);
+            animateValue('stat-turnout-percent-num', turnoutPercent);
+            animateValue('stat-remaining-count-num', remainingCount);
+
+            const progressBar = document.getElementById('stat-turnout-bar');
+            if (progressBar) progressBar.style.width = `${turnoutPercent}%`;
+
+            // Render/Update the Live Chart instance
+            renderChart(candidateScores);
+
+            // Update Admin Panel Metrics
+            animateValue('admin-kpi-total-num', totalEligibleVoters);
+            animateValue('admin-kpi-turnout-num', turnoutCount);
+            animateValue('admin-kpi-percent-num', turnoutPercent);
+            animateValue('admin-kpi-remaining-num', remainingCount);
+
+            // Calculate current winner details for KPI
+            let highestScore = -1;
+            let leaderNumber = "ไม่มีคะแนน";
+            currentCandidatesData.forEach(cand => {
+                const score = candidateScores[cand.candidateNo] || 0;
+                if (score > highestScore && score > 0) {
+                    highestScore = score;
+                    leaderNumber = `เบอร์ ${cand.candidateNo} (${highestScore} คะแนน)`;
+                }
+            });
+            const leaderEl = document.getElementById('admin-kpi-leader');
+            if (leaderEl) leaderEl.innerText = leaderNumber;
+
+            // Render dynamic candidates score breakdown table in Admin
+            const breakdownContainer = document.getElementById('admin-score-breakdown-container');
+            if (breakdownContainer) {
+                if (currentCandidatesData.length === 0) {
+                    breakdownContainer.innerHTML = `<div class="text-xs text-slate-400 py-4 text-center">ไม่มีผู้สมัครสำหรับการแสดงคะแนน</div>`;
+                } else {
+                    breakdownContainer.innerHTML = currentCandidatesData.map(cand => {
+                        const score = candidateScores[cand.candidateNo] || 0;
+                        const scoreId = `admin-score-${cand.candidateNo}`;
+                        return `
+                            <div class="p-3 bg-slate-50 rounded-2xl flex justify-between items-center">
+                                <div class="flex items-center gap-2">
+                                    <span class="h-8 w-8 rounded-lg bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-xs">เบอร์ ${cand.candidateNo}</span>
+                                    <span class="text-xs font-semibold text-slate-600 truncate max-w-[130px]" title="${cand.name}">${cand.name}</span>
+                                </div>
+                                <div class="text-right">
+                                    <span id="${scoreId}" class="text-lg font-bold text-slate-800">${score}</span>
+                                    <span class="text-[10px] text-slate-400"> คะแนน</span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    // Trigger counting numbers on score elements
+                    currentCandidatesData.forEach(cand => {
+                        const score = candidateScores[cand.candidateNo] || 0;
+                        animateValue(`admin-score-${cand.candidateNo}`, score);
+                    });
+                }
+            }
+
+            // Render Admin History Log table rows
+            const tableBody = document.getElementById('admin-audit-logs-table-body');
+            if (tableBody) {
+                if (currentVotedData.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr class="text-slate-400">
+                            <td colspan="3" class="p-4 text-center">ไม่มีข้อมูลประวัติการลงคะแนนในปัจจุบัน</td>
+                        </tr>
+                    `;
+                } else {
+                    const sortedLogs = [...currentVotedData].sort((a, b) => {
+                        return new Date(b.timestamp || 0) - new Date(a.timestamp || 0);
+                    });
+
+                    tableBody.innerHTML = sortedLogs.map(vote => {
+                        const formattedDate = vote.timestamp ? new Date(vote.timestamp).toLocaleString('th-TH') : 'ไม่พบข้อมูลเวลา';
+                        const stdProfile = currentStudentsData.find(s => s.id === vote.studentId);
+                        const stdName = stdProfile ? stdProfile.name : (vote.studentName || 'ไม่พบนามผู้ใช้');
+                        const stdGrade = stdProfile ? `${stdProfile.grade} เลขที่ ${stdProfile.rollNo}` : '-';
+                        
+                        return `
+                            <tr class="border-b border-slate-50 text-slate-700 hover:bg-slate-50 transition-colors text-xs">
+                                <td class="p-3 font-extrabold text-slate-700">${stdName}</td>
+                                <td class="p-3">
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-600 font-bold">
+                                        ${stdGrade}
+                                    </span>
+                                </td>
+                                <td class="p-3 font-medium text-slate-400">${formattedDate}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            }
+        }
+
+        function renderChart(scores) {
+            const ctx = document.getElementById('live-results-chart').getContext('2d');
+            
+            const dataLabels = [];
+            const dataValues = [];
+            const backgroundColors = [];
+            const borderColors = [];
+
+            currentCandidatesData.forEach(cand => {
+                const meta = candidatesMetadata[cand.candidateNo];
+                dataLabels.push(meta ? meta.name : `เบอร์ ${cand.candidateNo}`);
+                dataValues.push(scores[cand.candidateNo] || 0);
+                backgroundColors.push(meta ? meta.color : 'rgba(99, 102, 241, 0.8)');
+                borderColors.push(meta ? meta.borderColor : 'rgba(99, 102, 241, 1)');
+            });
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            const isBar = chartType === 'bar';
+
+            const config = {
+                type: chartType,
+                data: {
+                    labels: dataLabels,
+                    datasets: [{
+                        label: 'จำนวนสิทธิ์โหวตที่ได้รับ',
+                        data: dataValues,
+                        backgroundColor: backgroundColors,
+                        borderColor: borderColors,
+                        borderWidth: 2,
+                        borderRadius: isBar ? 12 : 0,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: !isBar, // Only show legends for doughnut chart
+                            position: 'bottom',
+                            labels: {
+                                font: { family: 'Sarabun', weight: 'bold' }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.label}: ได้รับ ${context.raw} สิทธิ์`;
+                                }
+                            }
+                        }
+                    },
+                    scales: isBar ? {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1,
+                                font: { family: 'Sarabun' }
+                            },
+                            grid: {
+                                color: '#f1f5f9'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                font: { family: 'Sarabun', weight: 'bold' }
+                            },
+                            grid: {
+                                display: false
+                            }
+                        }
+                    } : undefined
+                }
+            };
+
+            chartInstance = new Chart(ctx, config);
+        }
+
+        window.setChartType = function(type) {
+            chartType = type;
+            document.getElementById('chart-type-bar').className = type === 'bar' ? 'px-3 py-1 text-xs font-bold rounded-md bg-white text-indigo-600 shadow-sm transition-all' : 'px-3 py-1 text-xs font-bold rounded-md text-slate-500 hover:text-indigo-600 transition-all';
+            document.getElementById('chart-type-doughnut').className = type === 'doughnut' ? 'px-3 py-1 text-xs font-bold rounded-md bg-white text-indigo-600 shadow-sm transition-all' : 'px-3 py-1 text-xs font-bold rounded-md text-slate-500 hover:text-indigo-600 transition-all';
+            updateDashboardStatistics();
+        };
+
+        window.openStudentDropdown = function() {
+            const dropdown = document.getElementById('student-search-dropdown');
+            dropdown.classList.remove('hidden');
+            filterStudentSearchList();
+        };
+
+        window.closeStudentDropdown = function() {
+            setTimeout(() => {
+                const dropdown = document.getElementById('student-search-dropdown');
+                if (dropdown) dropdown.classList.add('hidden');
+            }, 250);
+        };
+
+        window.toggleStudentDropdown = function() {
+            const dropdown = document.getElementById('student-search-dropdown');
+            if (dropdown.classList.contains('hidden')) {
+                openStudentDropdown();
+                document.getElementById('student-search-input').focus();
+            } else {
+                dropdown.classList.add('hidden');
+            }
+        };
+
+        window.initSearchDropdownList = function() {
+            filterStudentSearchList();
+        };
+
+        window.filterStudentSearchList = function() {
+            const query = document.getElementById('student-search-input').value.toLowerCase().trim();
+            const listContainer = document.getElementById('student-search-dropdown');
+            if (!listContainer) return;
+            
+            const filtered = currentStudentsData.filter(student => {
+                return student.name.toLowerCase().includes(query) || student.grade.toLowerCase().includes(query);
+            });
+
+            if (filtered.length === 0) {
+                listContainer.innerHTML = `<div class="p-4 text-center text-slate-400 text-xs font-semibold">ไม่พบรายชื่อนักเรียนตามที่คุณพิมพ์</div>`;
+                return;
+            }
+
+            listContainer.innerHTML = filtered.map(student => {
+                const hasVoted = currentVotedData.some(v => v.studentId === student.id);
+                const badge = hasVoted 
+                    ? `<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-600 font-black border border-rose-100 text-[10px]"><i class="fa-solid fa-ban"></i> ใช้สิทธิ์แล้ว</span>`
+                    : `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-600 font-black border border-emerald-100 text-[10px]"><i class="fa-solid fa-circle-check"></i> ยังไม่ได้ใช้สิทธิ์</span>`;
+
+                return `
+                    <div onclick="selectStudentForLogin('${student.id}', '${student.name}')" 
+                         class="p-3.5 hover:bg-slate-50 transition-colors flex justify-between items-center cursor-pointer ${hasVoted ? 'opacity-60' : ''}">
+                        <div>
+                            <p class="text-sm font-bold text-slate-800">${student.name}</p>
+                            <p class="text-[10px] text-slate-400 font-bold mt-0.5">ชั้น ${student.grade} &bull; เลขที่ ${student.rollNo}</p>
+                        </div>
+                        <div>
+                            ${badge}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.selectStudentForLogin = function(id, name) {
+            document.getElementById('selected-student-id-field').value = id;
+            document.getElementById('student-search-input').value = name;
+            document.getElementById('student-search-dropdown').classList.add('hidden');
+        };
+
+        document.addEventListener('click', (e) => {
+            const container = document.getElementById('student-search-input');
+            const dropdown = document.getElementById('student-search-dropdown');
+            if (container && dropdown && !container.contains(e.target) && !dropdown.contains(e.target) && !e.target.closest('button')) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        function renderStudentTable() {
+            const tableBody = document.getElementById('admin-students-table-body');
+            if (!tableBody) return;
+
+            if (currentStudentsData.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="p-4 text-center text-slate-400 text-xs">ไม่พบรายชื่อนักเรียนอยู่ในฐานข้อมูลระบบเลือกตั้ง</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tableBody.innerHTML = currentStudentsData.map((std) => {
+                const hasVoted = currentVotedData.some(v => v.studentId === std.id);
+                const statusBadge = hasVoted
+                    ? `<span class="px-2.5 py-1 text-[11px] font-black rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-100"><i class="fa-solid fa-check"></i> ลงคะแนนแล้ว</span>`
+                    : `<span class="px-2.5 py-1 text-[11px] font-black rounded-lg bg-slate-100 text-slate-400 border border-slate-200"><i class="fa-regular fa-clock"></i> ยังไม่ได้โหวต</span>`;
+
+                return `
+                    <tr class="border-b border-slate-50 text-slate-700 hover:bg-slate-50 transition-colors">
+                        <td class="p-3 font-bold">${std.rollNo}</td>
+                        <td class="p-3 font-extrabold text-slate-800">${std.name}</td>
+                        <td class="p-3 font-semibold text-indigo-600">${std.grade}</td>
+                        <td class="p-3 text-center">${statusBadge}</td>
+                        <td class="p-3 text-center flex justify-center gap-2">
+                            <button onclick="openEditStudentModal('${std.id}', '${std.name}', '${std.grade}', ${std.rollNo})" 
+                                    class="p-1.5 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-600 hover:bg-indigo-100 hover:text-indigo-800 transition-colors" title="แก้ไข">
+                                <i class="fa-solid fa-user-pen text-xs"></i>
+                            </button>
+                            <button onclick="deleteStudent('${std.id}', '${std.name}')" 
+                                    class="p-1.5 rounded-lg bg-rose-50 border border-rose-100 text-rose-600 hover:bg-rose-100 hover:text-rose-800 transition-colors" title="ลบข้อมูล">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderAdminCandidatesTable() {
+            const tableBody = document.getElementById('admin-candidates-table-body');
+            if (!tableBody) return;
+
+            if (currentCandidatesData.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="p-4 text-center text-slate-400 text-xs">ไม่พบรายชื่อผู้สมัครเลือกตั้งในระบบคลาวด์</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tableBody.innerHTML = currentCandidatesData.map((cand) => {
+                return `
+                    <tr class="border-b border-slate-50 text-slate-700 hover:bg-slate-50 transition-colors text-xs">
+                        <td class="p-3 font-black text-slate-900">เบอร์ ${cand.candidateNo}</td>
+                        <td class="p-3">
+                            <img src="${cand.imageUrl || 'https://placehold.co/100x100/e2e8f0/1e293b?text=Candidate'}" 
+                                 class="w-10 h-10 object-cover rounded-xl border border-slate-100 shadow-sm"
+                                 onerror="this.onerror=null; this.src='https://placehold.co/100x100/e2e8f0/1e293b?text=Photo';">
+                        </td>
+                        <td class="p-3 font-extrabold text-indigo-950">${cand.name}</td>
+                        <td class="p-3 font-medium text-slate-500 max-w-[300px] truncate" title="${cand.policy}">${cand.policy}</td>
+                        <td class="p-3 text-center flex justify-center gap-2 mt-2">
+                            <button onclick="openEditCandidateModal('${cand.id}', ${cand.candidateNo}, '${cand.name}', '${cand.policy}', '${cand.imageUrl}')" 
+                                    class="p-1.5 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-600 hover:bg-indigo-100 hover:text-indigo-800 transition-colors" title="แก้ไขผู้สมัคร">
+                                <i class="fa-solid fa-pen-to-square text-xs"></i>
+                            </button>
+                            <button onclick="deleteCandidate('${cand.id}', '${cand.name}', ${cand.candidateNo})" 
+                                    class="p-1.5 rounded-lg bg-rose-50 border border-rose-100 text-rose-600 hover:bg-rose-100 hover:text-rose-800 transition-colors" title="ลบผู้สมัคร">
+                                <i class="fa-solid fa-user-minus text-xs"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        const apiKey = ""; 
+        const modelName = "gemini-3-flash-preview";
+        const geminiApiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+
+        async function fetchGeminiWithRetry(payload, delay = 1000, retries = 3) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(geminiApiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok) return await response.json();
+                } catch (e) {
+                    if (i === retries - 1) throw e;
+                    await new Promise(res => setTimeout(res, delay * Math.pow(2, i)));
+                }
+            }
+        }
+
+        window.requestAIElectionAnalysis = async function() {
+            const placeholder = document.getElementById('ai-report-placeholder');
+            const loader = document.getElementById('ai-report-loader');
+            const contentBox = document.getElementById('ai-report-content');
+            const btn = document.getElementById('btn-request-ai-report');
+
+            placeholder.classList.add('hidden');
+            contentBox.classList.add('hidden');
+            loader.classList.remove('hidden');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> <span>กำลังวิเคราะห์โดย AI...</span>`;
+
+            const total = currentStudentsData.length || 31;
+            const turnout = currentVotedData.length;
+            const pct = ((turnout / total) * 100).toFixed(2);
+            
+            const candidateScores = {};
+            currentCandidatesData.forEach(cand => {
+                candidateScores[cand.candidateNo] = 0;
+            });
+            currentVotedData.forEach(v => { 
+                if (candidateScores[v.candidateId] !== undefined) candidateScores[v.candidateId]++; 
+            });
+
+            let scoresText = currentCandidatesData.map(c => `เบอร์ ${c.candidateNo} (${c.name}) ได้ ${candidateScores[c.candidateNo] || 0} คะแนน`).join(', ');
+
+            const userQuery = `วิเคราะห์สถิติต่อไปนี้สำหรับการเลือกตั้งประธานนักเรียนโรงเรียนบ้านโนนสมบูรณ์ สพป.อุบลราชธานี เขต 4 ปี 2569:
+- จำนวนผู้มาลงคะแนนแล้ว: ${turnout} คน จากทั้งหมด ${total} คน (คิดเป็น ${pct}%)
+- คะแนนปัจจุบัน: ${scoresText}
+โปรดเขียนรายงานแนวโน้มการเลือกตั้งสั้นๆ ที่เป็นมิตร สร้างแรงบันดาลใจ ส่งเสริมคุณค่าของการใช้สิทธิ์ประชาธิปไตย และให้ข้อเสนอแนะที่สร้างสรรค์สำหรับนักเรียน`;
+
+            let candidatesSystemInfo = currentCandidatesData.map(c => `- ผู้สมัครหมายเลข ${c.candidateNo}: "${c.policy}"`).join('\n');
+
+            const systemPrompt = `คุณคือ 'นักวิเคราะห์สถิติประชามติสภานักเรียน' ประจำโรงเรียนบ้านโนนสมบูรณ์ สพป.อุบลราชธานี เขต 4 หน้าที่ของคุณคือวิเคราะห์ผลคะแนนและเขียนสรุปรายงานสั้นๆ 1-2 ย่อหน้า ภาษาที่ใช้ควรเป็นมิตร สุภาพ สร้างสรรค์ และสร้างแรงบันดาลใจให้นักเรียนออกมาใช้สิทธิ์ประชาธิปไตย ไม่ลำเอียงเข้าข้างผู้สมัครคนใดคนหนึ่ง
+นโยบายผู้สมัครปัจจุบัน:
+${candidatesSystemInfo}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            try {
+                const data = await fetchGeminiWithRetry(payload);
+                const generatedText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (generatedText) {
+                    contentBox.innerHTML = generatedText.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                    loader.classList.add('hidden');
+                    contentBox.remove();
+                    document.getElementById('ai-report-container').appendChild(contentBox);
+                    contentBox.classList.remove('hidden');
+                } else {
+                    throw new Error("Invalid structure returned from Gemini API");
+                }
+            } catch (error) {
+                console.error("Gemini Election Analyst Error:", error);
+                contentBox.innerHTML = `<span class="text-rose-600 font-bold"><i class="fa-solid fa-circle-exclamation mr-1"></i> ไม่สามารถเชื่อมต่อกับบริการ AI ของ Gemini ได้ในขณะนี้ กรุณาลองใหม่อีกครั้งภายหลัง</span>`;
+                loader.classList.add('hidden');
+                contentBox.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-microchip"></i> <span>อัปเดตบทวิเคราะห์</span>`;
+            }
+        };
+
+        let chatHistoryMemory = [];
+
+        window.handleSendUserChatMessage = async function(e) {
+            if (e) e.preventDefault();
+            const inputEl = document.getElementById('chat-user-input');
+            const messageText = inputEl.value.trim();
+            if (!messageText) return;
+
+            inputEl.value = "";
+            await processUserChat(messageText);
+        };
+
+        window.sendQuickMessage = async function(text) {
+            await processUserChat(text);
+        };
+
+        window.resetChatHistory = function() {
+            chatHistoryMemory = [];
+            const chatBox = document.getElementById('chat-messages-box');
+            chatBox.innerHTML = `
+                <div class="flex items-start gap-2.5 max-w-[85%]">
+                    <div class="h-8 w-8 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center text-xs flex-shrink-0">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div class="p-3 bg-white rounded-r-2xl rounded-bl-2xl border border-slate-100 shadow-sm">
+                        <p class="text-xs font-semibold leading-relaxed text-slate-600">
+                            สวัสดีน้อง ๆ โรงเรียนบ้านโนนสมบูรณ์ทุกคนครับ! พี่คือบอท "พี่เลี้ยงประชาธิปไตย" พี่พร้อมช่วยเหลือและให้ข้อมูลด้านนโยบายแก่ทุกคนแล้วครับ
+                        </p>
+                    </div>
+                </div>
+            `;
+        };
+
+        async function processUserChat(messageText) {
+            const chatBox = document.getElementById('chat-messages-box');
+            
+            chatBox.innerHTML += `
+                <div class="flex items-start justify-end gap-2.5 max-w-[85%] ml-auto">
+                    <div class="p-3 bg-indigo-600 text-white rounded-l-2xl rounded-br-2xl text-xs font-medium shadow-sm">
+                        <p class="leading-relaxed">${messageText}</p>
+                    </div>
+                </div>
+            `;
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            const tempLoaderId = "ai-typing-loader-" + Date.now();
+            chatBox.innerHTML += `
+                <div id="${tempLoaderId}" class="flex items-start gap-2.5 max-w-[85%] animate-pulse">
+                    <div class="h-8 w-8 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center text-xs flex-shrink-0">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div class="p-3 bg-white rounded-r-2xl rounded-bl-2xl border border-slate-100 shadow-sm flex items-center gap-1">
+                        <span class="h-2 w-2 rounded-full bg-indigo-400 animate-bounce"></span>
+                        <span class="h-2 w-2 rounded-full bg-indigo-500 animate-bounce [animation-delay:0.2s]"></span>
+                        <span class="h-2 w-2 rounded-full bg-indigo-600 animate-bounce [animation-delay:0.4s]"></span>
+                    </div>
+                </div>
+            `;
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            chatHistoryMemory.push({ role: "user", parts: [{ text: messageText }] });
+
+            let candidatesSystemInfo = currentCandidatesData.map(c => `- ผู้สมัครหมายเลข ${c.candidateNo} (${c.name}): "${c.policy}"`).join('\n');
+
+            const systemInstructionText = `คุณคือ 'พี่เลี้ยงประชาธิปไตย' AI อัจฉริยะของโรงเรียนบ้านโนนสมบูรณ์ สพป.อุบลราชธานี เขต 4 มีหน้าที่คอยให้คำปรึกษาและวิเคราะห์เปรียบเทียบนโยบายแก่ผู้ลงคะแนนเสียงนักเรียนประถมและมัธยมต้น ด้วยความสุภาพ เป็นมิตร และวางตัวเป็นกลางอย่างที่สุด (ห้ามลำเอียงเด็ดขาด!) 
+ข้อมูลผู้สมัครประธานนักเรียนและนโยบายในฐานข้อมูลตอนนี้:
+${candidatesSystemInfo}
+
+หน้าที่หลักของคุณ:
+1. หากนักเรียนระบุปัญหาหรือสไตล์ที่อยากให้โรงเรียนมี ให้คุณวิเคราะห์เทียบเคียงอย่างเป็นกลางว่าตรงกับผู้สมัครเบอร์ใดมากที่สุด
+2. หากนักเรียนขอให้เปรียบเทียบนโยบายของแต่ละเบอร์ ให้จัดกลุ่มเทียบอย่างสละสลวยและเป็นธรรม
+3. ห้ามชี้นำว่าควรลงคะแนนให้หมายเลขใดโดยเจาะจง ให้เน้นย้ำถึงการตัดสินใจด้วยเสียงของตัวเองตามแนวทางประชาธิปไตย`;
+
+            const payload = {
+                contents: chatHistoryMemory,
+                systemInstruction: { parts: [{ text: systemInstructionText }] }
+            };
+
+            try {
+                const responseData = await fetchGeminiWithRetry(payload);
+                const generatedReply = responseData.candidates?.[0]?.content?.parts?.[0]?.text;
+                
+                const loaderEl = document.getElementById(tempLoaderId);
+                if (loaderEl) loaderEl.remove();
+
+                if (generatedReply) {
+                    chatHistoryMemory.push({ role: "model", parts: [{ text: generatedReply }] });
+
+                    const cleanHtmlReply = generatedReply.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                    chatBox.innerHTML += `
+                        <div class="flex items-start gap-2.5 max-w-[85%]">
+                            <div class="h-8 w-8 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center text-xs flex-shrink-0">
+                                <i class="fa-solid fa-robot"></i>
+                            </div>
+                            <div class="p-3 bg-white rounded-r-2xl rounded-bl-2xl border border-slate-100 shadow-sm">
+                                <p class="text-xs font-semibold leading-relaxed text-slate-600">${cleanHtmlReply}</p>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    throw new Error("Empty content parts in Gemini result");
+                }
+            } catch (error) {
+                console.error("Gemini Chatbot Error:", error);
+                const loaderEl = document.getElementById(tempLoaderId);
+                if (loaderEl) loaderEl.remove();
+
+                chatBox.innerHTML += `
+                    <div class="flex items-start gap-2.5 max-w-[85%]">
+                        <div class="h-8 w-8 bg-rose-100 text-rose-600 rounded-lg flex items-center justify-center text-xs flex-shrink-0">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                        </div>
+                        <div class="p-3 bg-white rounded-r-2xl rounded-bl-2xl border border-rose-100 text-xs font-semibold text-rose-600">
+                            พี่เลี้ยงประชาธิปไตยขัดข้องเล็กน้อยเนื่องจากการเชื่อมต่อเครือข่าย กรุณาลองถามใหม่อีกครั้งครับผม
+                        </div>
+                    </div>
+                `;
+            }
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function switchView(targetViewId) {
+            const views = ['view-home', 'view-login', 'view-voting', 'view-success', 'view-admin'];
+            views.forEach(viewId => {
+                const el = document.getElementById(viewId);
+                if (viewId === targetViewId) {
+                    el.classList.remove('hidden');
+                    el.classList.add('block');
+                } else {
+                    el.classList.add('hidden');
+                    el.classList.remove('block');
+                }
+            });
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.goToHomeView = function() {
+            switchView('view-home');
+        };
+
+        window.goToLoginView = function() {
+            document.getElementById('selected-student-id-field').value = '';
+            document.getElementById('student-search-input').value = '';
+            document.getElementById('login-error-container').classList.add('hidden');
+            
+            initSearchDropdownList();
+            switchView('view-login');
+        };
+
+        window.handleStudentLogin = async function(e) {
+            e.preventDefault();
+            const chosenId = document.getElementById('selected-student-id-field').value;
+            const errorContainer = document.getElementById('login-error-container');
+            const errorText = document.getElementById('login-error-text');
+
+            if (!chosenId) {
+                errorText.innerText = "กรุณาค้นหาและเลือกรายชื่อของคุณจากรายการเพื่อดำเนินการต่อ";
+                errorContainer.classList.remove('hidden');
+                return;
+            }
+
+            const studentProfile = currentStudentsData.find(s => s.id === chosenId);
+            if (!studentProfile) {
+                errorText.innerText = "ไม่พบรายชื่อนักเรียนคนนี้ในระบบจัดเก็บประวัติสิทธิ์";
+                errorContainer.classList.remove('hidden');
+                return;
+            }
+
+            const alreadyVoted = currentVotedData.some(vote => vote.studentId === chosenId);
+            if (alreadyVoted) {
+                errorText.innerText = "ท่านได้ใช้สิทธิ์ไปแล้ว ไม่สามารถลงคะแนนเลือกตั้งได้อีก";
+                errorContainer.classList.remove('hidden');
+                return;
+            }
+
+            sessionVoterId = chosenId;
+            document.getElementById('current-voter-id-display').innerText = `${studentProfile.name} (${studentProfile.grade})`;
+            
+            currentSelectedCandidateNum = null;
+            document.getElementById('selected-summary-badge').className = "h-12 w-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-500 font-black text-xl border-2 border-slate-200";
+            document.getElementById('selected-summary-badge').innerText = "-";
+            document.getElementById('selected-summary-text').innerText = "ยังไม่ได้เลือกหมายเลข";
+            document.getElementById('selected-summary-text').className = "text-base font-extrabold text-slate-700";
+            document.getElementById('btn-submit-vote').disabled = true;
+
+            renderBallotCandidates();
+            switchView('view-voting');
+        };
+
+        window.selectCandidate = function(candidateNum) {
+            currentSelectedCandidateNum = candidateNum;
+
+            currentCandidatesData.forEach(cand => {
+                const card = document.getElementById(`candidate-card-${cand.candidateNo}`);
+                if (!card) return;
+                const selectBtn = card.querySelector('.candidate-select-btn');
+
+                if (cand.candidateNo === candidateNum) {
+                    card.className = "candidate-card bg-white rounded-3xl border-2 border-indigo-600 ring-4 ring-indigo-100 overflow-hidden shadow-md flex flex-col justify-between group";
+                    selectBtn.className = "w-full py-3 border border-indigo-600 rounded-xl text-center text-xs font-bold text-white bg-indigo-600 transition-colors flex items-center justify-center gap-1.5 candidate-select-btn";
+                    selectBtn.innerHTML = `<i class="fa-solid fa-circle-check text-sm"></i> <span>เลือกหมายเลข ${cand.candidateNo} แล้ว</span>`;
+                } else {
+                    card.className = "candidate-card bg-white rounded-3xl border-2 border-slate-200 overflow-hidden shadow-sm hover:shadow-lg cursor-pointer flex flex-col justify-between group";
+                    selectBtn.className = "w-full py-3 border border-slate-200 rounded-xl text-center text-xs font-bold text-slate-500 bg-slate-50 group-hover:bg-indigo-50 group-hover:text-indigo-600 group-hover:border-indigo-200 transition-colors flex items-center justify-center gap-1.5 candidate-select-btn";
+                    selectBtn.innerHTML = `<i class="fa-regular fa-circle text-sm"></i> <span>คลิกเพื่อเลือกหมายเลข ${cand.candidateNo}</span>`;
+                }
+            });
+
+            const badge = document.getElementById('selected-summary-badge');
+            badge.innerText = candidateNum;
+            badge.className = "h-12 w-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-black text-xl border-2 border-indigo-600 shadow-md shadow-indigo-200";
+            
+            const summaryText = document.getElementById('selected-summary-text');
+            const meta = candidatesMetadata[candidateNum];
+            const policy = meta ? meta.policy : "";
+            summaryText.innerText = `หมายเลข ${candidateNum} (นโยบาย: ${policy})`;
+            summaryText.className = "text-sm font-extrabold text-indigo-700 line-clamp-1 max-w-[280px] sm:max-w-md";
+
+            document.getElementById('btn-submit-vote').disabled = false;
+        };
+
+        window.cancelVotingAndGoHome = function() {
+            sessionVoterId = null;
+            goToHomeView();
+        };
+
+        window.openConfirmVoteModal = function() {
+            if (!currentSelectedCandidateNum || !sessionVoterId) return;
+
+            document.getElementById('confirm-candidate-badge').innerText = currentSelectedCandidateNum;
+            const meta = candidatesMetadata[currentSelectedCandidateNum];
+            document.getElementById('confirm-candidate-policy').innerText = meta ? meta.policy : "นโยบายสภาประธานนักเรียน";
+
+            const modal = document.getElementById('modal-confirm-vote');
+            const content = document.getElementById('modal-confirm-content');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+            }, 10);
+        };
+
+        window.closeConfirmVoteModal = function() {
+            const modal = document.getElementById('modal-confirm-vote');
+            const content = document.getElementById('modal-confirm-content');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        };
+
+        window.submitVoteToDatabase = async function() {
+            if (!sessionVoterId || !currentSelectedCandidateNum) return;
+
+            const btn = document.getElementById('btn-final-confirm');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> <span>กำลังบันทึกคะแนน...</span>`;
+
+            try {
+                // Rule 1: Strict paths. /artifacts/{appId}/public/data/votes/{studentId}
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'votes', sessionVoterId);
+                const studentName = currentStudentsData.find(s => s.id === sessionVoterId)?.name || 'นักเรียน';
+
+                await setDoc(docRef, {
+                    studentId: sessionVoterId,
+                    studentName: studentName,
+                    candidateId: currentSelectedCandidateNum,
+                    timestamp: new Date().toISOString()
+                });
+
+                closeConfirmVoteModal();
+                startCountdownSequence();
+
+            } catch (error) {
+                console.error("Firebase submit error: ", error);
+                
+                currentVotedData.push({
+                    studentId: sessionVoterId,
+                    candidateId: currentSelectedCandidateNum,
+                    timestamp: new Date().toISOString()
+                });
+                updateDashboardStatistics();
+                closeConfirmVoteModal();
+                startCountdownSequence();
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> <span>ส่งคะแนนเสียง</span>`;
+            }
+        };
+
+        function startCountdownSequence() {
+            switchView('view-success');
+
+            let secondsLeft = 3;
+            const numberLabel = document.getElementById('countdown-number');
+            const circle = document.getElementById('countdown-circle');
+            const totalDash = 175.92; // circumference
+
+            numberLabel.innerText = secondsLeft;
+            circle.style.strokeDashoffset = 0;
+
+            const countdownInterval = setInterval(() => {
+                secondsLeft--;
+                if (secondsLeft < 0) {
+                    clearInterval(countdownInterval);
+                    sessionVoterId = null;
+                    goToHomeView();
+                } else {
+                    numberLabel.innerText = secondsLeft;
+                    const offset = totalDash - ((secondsLeft / 3) * totalDash);
+                    circle.style.strokeDashoffset = offset;
+                }
+            }, 1000);
+        }
+
+        window.toggleAdminView = function() {
+            if (isAdminLoggedIn) {
+                isAdminLoggedIn = false;
+                document.getElementById('btn-admin-panel-toggle').innerHTML = `<i class="fa-solid fa-lock"></i> <span>แอดมิน</span>`;
+                goToHomeView();
+                triggerAlert('info', 'ออกจากระบบสำเร็จ', 'ระบบออกจากบัญชีผู้ดูแลระบบเรียบร้อยแล้ว');
+            } else {
+                document.getElementById('admin-password-input').value = '';
+                document.getElementById('admin-auth-error-msg').classList.add('hidden');
+                
+                const modal = document.getElementById('modal-admin-auth');
+                const content = document.getElementById('modal-admin-content');
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    content.classList.remove('scale-95', 'opacity-0');
+                    document.getElementById('admin-password-input').focus();
+                }, 10);
+            }
+        };
+
+        window.closeAdminAuthModal = function() {
+            const modal = document.getElementById('modal-admin-auth');
+            const content = document.getElementById('modal-admin-content');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        };
+
+        window.verifyAdminPassword = function() {
+            const passInput = document.getElementById('admin-password-input').value.trim();
+            const errorMsg = document.getElementById('admin-auth-error-msg');
+
+            // Verification code requested: 34040078
+            if (passInput === '34040078') {
+                isAdminLoggedIn = true;
+                closeAdminAuthModal();
+                document.getElementById('btn-admin-panel-toggle').innerHTML = `<i class="fa-solid fa-unlock-keyhole text-amber-500"></i> <span class="text-amber-600 font-extrabold">แอดมิน (เข้าใช้งาน)</span>`;
+                switchView('view-admin');
+            } else {
+                errorMsg.classList.remove('hidden');
+            }
+        };
+
+        window.openAddStudentModal = function() {
+            document.getElementById('student-editor-title').innerText = "เพิ่มรายชื่อนักเรียนผู้มีสิทธิ์ใหม่";
+            document.getElementById('editor-student-id').value = "";
+            document.getElementById('editor-student-name').value = "";
+            document.getElementById('editor-student-grade').value = "";
+            document.getElementById('editor-student-roll').value = "";
+
+            const modal = document.getElementById('modal-student-editor');
+            const content = document.getElementById('modal-student-content');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+            }, 10);
+        };
+
+        window.openEditStudentModal = function(id, name, grade, rollNo) {
+            document.getElementById('student-editor-title').innerText = "แก้ไขข้อมูลผู้มีสิทธิ์เลือกตั้ง";
+            document.getElementById('editor-student-id').value = id;
+            document.getElementById('editor-student-name').value = name;
+            document.getElementById('editor-student-grade').value = grade;
+            document.getElementById('editor-student-roll').value = rollNo;
+
+            const modal = document.getElementById('modal-student-editor');
+            const content = document.getElementById('modal-student-content');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+            }, 10);
+        };
+
+        window.closeStudentEditorModal = function() {
+            const modal = document.getElementById('modal-student-editor');
+            const content = document.getElementById('modal-student-content');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        };
+
+        window.saveStudentForm = async function(e) {
+            e.preventDefault();
+            
+            const id = document.getElementById('editor-student-id').value;
+            const name = document.getElementById('editor-student-name').value.trim();
+            const grade = document.getElementById('editor-student-grade').value.trim();
+            const rollNo = parseInt(document.getElementById('editor-student-roll').value, 10);
+
+            if (!name || !grade || isNaN(rollNo)) return;
+
+            const targetId = id || "std_" + Date.now();
+
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'students', targetId);
+                await setDoc(docRef, {
+                    name: name,
+                    grade: grade,
+                    rollNo: rollNo
+                });
+
+                closeStudentEditorModal();
+                triggerAlert('success', 'บันทึกสำเร็จ', 'ข้อมูลรายชื่อนักเรียนได้รับการอัปเดตบนฐานข้อมูลเรียบร้อย');
+            } catch (err) {
+                console.error("Save student error: ", err);
+                
+                if (id) {
+                    const idx = currentStudentsData.findIndex(s => s.id === id);
+                    if (idx !== -1) currentStudentsData[idx] = { id, name, grade, rollNo };
+                } else {
+                    currentStudentsData.push({ id: targetId, name, grade, rollNo });
+                }
+                updateDashboardStatistics();
+                closeStudentEditorModal();
+                triggerAlert('success', 'บันทึกสำเร็จ (Offline)', 'บันทึกข้อมูลนักเรียนลงในเมมโมรี่เรียบร้อย');
+            }
+        };
+
+        window.deleteStudent = async function(id, name) {
+            triggerAlert('warning', 'ลบข้อมูลสิทธิ์เลือกตั้ง', `คุณแน่ใจที่จะลบข้อมูลของ "${name}" ใช่หรือไม่?`, async () => {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'students', id);
+                    await deleteDoc(docRef);
+
+                    const voteRef = doc(db, 'artifacts', appId, 'public', 'data', 'votes', id);
+                    await deleteDoc(voteRef);
+
+                    triggerAlert('success', 'ลบสำเร็จ', 'ลบข้อมูลรายชื่อนักเรียนและประวัติการลงคะแนนเรียบร้อย');
+                } catch (err) {
+                    console.error("Delete student failed: ", err);
+                    
+                    currentStudentsData = currentStudentsData.filter(s => s.id !== id);
+                    currentVotedData = currentVotedData.filter(v => v.studentId !== id);
+                    updateDashboardStatistics();
+                    triggerAlert('success', 'ลบสำเร็จ (Offline)', 'นำรายชื่อออกจากหน่วยความจำเรียบร้อย');
+                }
+            }, true);
+        };
+
+        window.openAddCandidateModal = function() {
+            document.getElementById('candidate-editor-title').innerText = "เพิ่มผู้สมัครรับเลือกตั้งใหม่";
+            document.getElementById('editor-candidate-id').value = "";
+            document.getElementById('editor-candidate-number').value = currentCandidatesData.length > 0 ? (currentCandidatesData[currentCandidatesData.length - 1].candidateNo + 1) : 1;
+            document.getElementById('editor-candidate-name').value = "";
+            document.getElementById('editor-candidate-policy').value = "";
+            document.getElementById('editor-candidate-image').value = "";
+
+            const modal = document.getElementById('modal-candidate-editor');
+            const content = document.getElementById('modal-candidate-content');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+            }, 10);
+        };
+
+        window.openEditCandidateModal = function(id, candNo, name, policy, imgUrl) {
+            document.getElementById('candidate-editor-title').innerText = "แก้ไขข้อมูลผู้สมัครเลือกตั้ง";
+            document.getElementById('editor-candidate-id').value = id;
+            document.getElementById('editor-candidate-number').value = candNo;
+            document.getElementById('editor-candidate-name').value = name;
+            document.getElementById('editor-candidate-policy').value = policy;
+            document.getElementById('editor-candidate-image').value = imgUrl || "";
+
+            const modal = document.getElementById('modal-candidate-editor');
+            const content = document.getElementById('modal-candidate-content');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+            }, 10);
+        };
+
+        window.closeCandidateEditorModal = function() {
+            const modal = document.getElementById('modal-candidate-editor');
+            const content = document.getElementById('modal-candidate-content');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        };
+
+        window.saveCandidateForm = async function(e) {
+            e.preventDefault();
+
+            const id = document.getElementById('editor-candidate-id').value;
+            const candNo = parseInt(document.getElementById('editor-candidate-number').value, 10);
+            const name = document.getElementById('editor-candidate-name').value.trim();
+            const policy = document.getElementById('editor-candidate-policy').value.trim();
+            const imageUrl = document.getElementById('editor-candidate-image').value.trim();
+
+            if (isNaN(candNo) || !name || !policy) return;
+
+            const targetId = id || "cand_" + Date.now();
+
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'candidates', targetId);
+                await setDoc(docRef, {
+                    candidateNo: candNo,
+                    name: name,
+                    policy: policy,
+                    imageUrl: imageUrl
+                });
+
+                closeCandidateEditorModal();
+                triggerAlert('success', 'บันทึกสำเร็จ', 'ข้อมูลผู้ลงสมัครรับเลือกตั้งได้รับการบันทึกบนฐานข้อมูลคลาวด์เรียบร้อยแล้ว');
+            } catch (err) {
+                console.error("Save candidate failed", err);
+                triggerAlert('error', 'บันทึกไม่สำเร็จ', 'ไม่สามารถเชื่อมต่อเพื่อบันทึกข้อมูลผู้ลงสมัครในขณะนี้ได้');
+            }
+        };
+
+        window.deleteCandidate = async function(id, name, candNo) {
+            triggerAlert('warning', 'คุณกำลังลบข้อมูลผู้สมัคร', `คุณแน่ใจว่าต้องการลบผู้สมัครหมายเลข ${candNo} (${name}) ใช่หรือไม่? การลบนี้จะตัดตัวเลือกนี้จากบัตรลงคะแนนและกราฟแสดงผลทันที`, async () => {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'candidates', id);
+                    await deleteDoc(docRef);
+                    triggerAlert('success', 'ลบสำเร็จ', 'ลบข้อมูลผู้ลงสมัครเลือกตั้งออกจากระบบประชาธิปไตยเรียบร้อยแล้ว');
+                } catch (err) {
+                    console.error("Delete candidate failed", err);
+                    triggerAlert('error', 'ลบไม่สำเร็จ', 'เกิดข้อผิดพลาดในการลบข้อมูลผู้สมัครออกจากฐานข้อมูลคลาวด์');
+                }
+            }, true);
+        };
+
+        window.confirmResetAllStudents = function() {
+            triggerAlert('warning', 'ลบรายชื่อนักเรียนผู้มีสิทธิ์โหวตทั้งหมด', 'คำเตือน: คุณกำลังจะลบข้อมูลรายชื่อนักเรียนและประวัติการลงคะแนนทั้งหมด ระบบจะเริ่มใหม่จากค่าว่างเปล่า (แต่อย่างไรก็ตามแอดมินยังสามารถกดรีเฟรชให้ตัว Seeder สร้างรายชื่อ 31 คนขึ้นมาใหม่ได้) คุณแน่ใจที่จะล้างข้อมูลใช่หรือไม่?', async () => {
+                try {
+                    const batch = writeBatch(db);
+                    
+                    // 1. Delete all students
+                    currentStudentsData.forEach(student => {
+                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'students', student.id);
+                        batch.delete(docRef);
+                    });
+
+                    // 2. Delete all votes to maintain consistency
+                    currentVotedData.forEach(vote => {
+                        const voteRef = doc(db, 'artifacts', appId, 'public', 'data', 'votes', vote.studentId);
+                        batch.delete(voteRef);
+                    });
+
+                    await batch.commit();
+
+                    currentStudentsData = [];
+                    currentVotedData = [];
+                    updateDashboardStatistics();
+
+                    triggerAlert('success', 'ลบรายชื่อทั้งหมดแล้ว', 'ระบบล้างรายชื่อนักเรียนเรียบร้อยแล้ว หากแอดมินต้องการดึงรายชื่อเริ่มต้น 31 คนขึ้นมาใหม่ ให้กดรีเฟรชหน้าเว็บอีกครั้งเพื่อรัน Seeder อัตโนมัติครับ');
+                } catch (err) {
+                    console.error("Failed to delete all students", err);
+                    triggerAlert('error', 'ข้อผิดพลาดระบบ', 'ไม่สามารถดำเนินการล้างประวัตินักเรียนในเซิร์ฟเวอร์คลาวด์ได้ขณะนี้');
+                }
+            }, true);
+        };
+
+        window.confirmResetVotes = function() {
+            triggerAlert('warning', 'คุณกำลังลบข้อมูลทั้งหมด', 'การรีเซ็ตจะล้างคะแนนโหวตทั้งหมด 100% และไม่สามารถกู้คืนได้ คุณแน่ใจที่จะล้างข้อมูลใช่หรือไม่?', async () => {
+                try {
+                    const batch = writeBatch(db);
+                    currentVotedData.forEach(vote => {
+                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'votes', vote.studentId);
+                        batch.delete(docRef);
+                    });
+                    
+                    await batch.commit();
+                    currentVotedData = [];
+                    updateDashboardStatistics();
+                    triggerAlert('success', 'รีเซ็ตสำเร็จ', 'ระบบลบประวัติการลงคะแนนทั้งหมดเป็น 0 เรียบร้อยแล้ว');
+                } catch (err) {
+                    console.warn("Writebatch failed. Resorting to local simulation clear.", err);
+                    currentVotedData = [];
+                    updateDashboardStatistics();
+                    triggerAlert('success', 'รีเซ็ตข้อมูลแล้ว', 'ลบประวัติการโหวตทั้งหมดในหน่วยความจำเรียบร้อย');
+                }
+            }, true);
+        };
+
+        let alertCallbackOnConfirm = null;
+        function triggerAlert(type, title, message, onConfirm = null, showConfirmBtn = false) {
+            const modal = document.getElementById('modal-alert');
+            const content = document.getElementById('modal-alert-content');
+            const iconWrapper = document.getElementById('alert-icon-wrapper');
+            const icon = document.getElementById('alert-icon');
+            const titleEl = document.getElementById('alert-title');
+            const messageEl = document.getElementById('alert-message');
+            const btnCancel = document.getElementById('alert-btn-cancel');
+            const btnConfirm = document.getElementById('alert-btn-confirm');
+
+            titleEl.innerText = title;
+            messageEl.innerText = message;
+            alertCallbackOnConfirm = onConfirm;
+
+            // Configure styles according to alert type
+            if (type === 'success') {
+                iconWrapper.className = "mx-auto h-16 w-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center";
+                icon.className = "fa-solid fa-circle-check text-2xl";
+            } else if (type === 'warning') {
+                iconWrapper.className = "mx-auto h-16 w-16 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center";
+                icon.className = "fa-solid fa-triangle-exclamation text-2xl";
+            } else if (type === 'rose' || type === 'error') {
+                iconWrapper.className = "mx-auto h-16 w-16 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center";
+                icon.className = "fa-solid fa-circle-xmark text-2xl";
+            } else {
+                iconWrapper.className = "mx-auto h-16 w-16 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center";
+                icon.className = "fa-solid fa-circle-info text-2xl";
+            }
+
+            if (showConfirmBtn) {
+                btnCancel.classList.remove('hidden');
+                btnConfirm.innerText = "ยืนยัน";
+                btnConfirm.className = "flex-grow py-3 text-white font-bold text-xs bg-rose-600 hover:bg-rose-700 rounded-xl shadow-sm transition-colors";
+            } else {
+                btnCancel.classList.add('hidden');
+                btnConfirm.innerText = "รับทราบ";
+                btnConfirm.className = "w-full py-3 text-white font-bold text-xs gradient-button rounded-xl shadow-sm";
+            }
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+            }, 10);
+        }
+
+        window.closeAlertModal = function(confirmed = false) {
+            const modal = document.getElementById('modal-alert');
+            const content = document.getElementById('modal-alert-content');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                if (confirmed && alertCallbackOnConfirm) {
+                    alertCallbackOnConfirm();
+                }
+                alertCallbackOnConfirm = null;
+            }, 300);
+        };
+
+    </script>
+</body>
+</html>
